@@ -1,9 +1,21 @@
+<!-- LIVE-LINKS-START -->
+**Checked by two separate proof checkers: Lean 4 and nanoda. Statements compared with Comparator.**
+
+The formalized main theorems are proved, given cited theorems from the literature (cited inputs and scope exceptions listed below; zero custom Lean axioms).
+
+| Check | What it tells the reader | Result |
+|---|---|---|
+| Lean 4 | every step of the proofs is correct | passed |
+| nanoda | a second proof checker, written independently, agrees with Lean | passed |
+| Comparator | the theorems that are proved are exactly the ones we state | passed |
+
+Blog & proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_thermoelectric-materials-exact-efficiency-limit/
+<!-- LIVE-LINKS-END -->
+
 # Thermoelectric Materials Set an Exact Efficiency Limit That No Device Design Can Beat: Lean 4 proofs
 
 Blog & proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_thermoelectric-materials-exact-efficiency-limit/
 
-<!-- LIVE-LINKS-START -->
-<!-- LIVE-LINKS-END -->
 
 Checked with lake comparator and nanoda.
 
