@@ -366,7 +366,7 @@ def HeatExchange.ofReservoirs {n : ℕ} (T Q : Fin n → ℝ) : HeatExchange whe
 /-! ### Smooth devices -/
 
 /-- `n` is the outward unit normal of the bounded open set `Ω`, whose boundary has a finite area, in the sense of the theorem of Gauss and Green: `∫_Ω div F = ∫_{∂Ω} F · n dA` for all `F` that are `C¹` near the
-closure of `Ω`. For bounded Lipschitz domains the classical theorem says that there is exactly one such field, up to sets of area zero. -/
+closure of `Ω`. For bounded Lipschitz domains the classical theorem says that there is exactly one such field, up to sets of area zero. Here it is a condition on `Ω` and `n`, not proved for any domain. -/
 structure IsOutwardNormal (Ω : Set Space) (n : Space → Vec) : Prop where
   measurable : Measurable n
   unit : ∀ᵐ x ∂area.restrict (frontier Ω), n x ⬝ᵥ n x = 1
@@ -592,7 +592,7 @@ def loss (s : WeakBody mat Tmin Tmax τ Ω) (r lam : ℝ → ℝ) (T0 : ℝ) (x 
 
 end WeakBody
 
-/-- A weak periodic state, conditions (S1) to (S5): one body without a supply of heat inside, and no net current flows from hot to cold: `∫∫ J · ∇Λ(T) = 0` for every Lipschitz function `Λ`. -/
+/-- A weak periodic state, conditions (S1) to (S5): one body without a supply of heat inside, and no net current flows from hot to cold: `∫∫ J · ∇Λ(T) = 0` for every Lipschitz function `Λ`. Where `T` is constant this says nothing about `J`. -/
 structure WeakPeriodicState {ι : Type*} (mat : ι → ℝ → Coeffs 3) (Tmin Tmax τ : ℝ) (Ω : Set Space) extends WeakBody mat Tmin Tmax τ Ω where
   no_supply : ∀ x t, f x t = 0
   no_net_current : ∀ (K : NNReal) (Λ : ℝ → ℝ), LipschitzOnWith K Λ (Icc Tmin Tmax) → ∀ G : Space → ℝ → Vec, Measurable (fun p : Space × ℝ => G p.1 p.2) →
@@ -981,7 +981,7 @@ def MovingDevice.exchangeHeat (D : MovingDevice mat Tmin Tmax τ) : HeatExchange
     else HeatExchange.ofDensity (bodyMeasure ((D.body k).Ω 0) τ) (fun y => (D.body k).pull (D.body k).T y.1 y.2) (fun y => D.supply k y.1 y.2) (D.integrable_supply k)
 
 /-- The heat that a device can exchange. "Every device of the paper" in the comments below means these. `Q` is the heat that enters and leaves
-* a smooth device whose pieces touch, or
+* a smooth device whose pieces touch (with the formula of Gauss and Green for each piece, `IsOutwardNormal`), or
 * a weak periodic state, or
 * a device of several bodies with interfaces, heat supplied inside, friction and exchange of heat at a distance, if one of the cases (a), (b), (c) of Lemma 9 holds at almost every place and time of the interfaces, or
 * a device of moving bodies with the same additions, under the same condition for the contacts, or

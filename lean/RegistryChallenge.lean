@@ -263,7 +263,7 @@ def HeatExchange.ofReservoirs {n : ℕ} (T Q : Fin n → ℝ) : HeatExchange whe
 
 /-! ### Smooth devices -/
 /-- `n` is the outward unit normal of the bounded open set `Ω`, whose boundary has a finite area, in the sense of the theorem of Gauss and Green: `∫_Ω div F = ∫_{∂Ω} F · n dA` for all `F` that are `C¹` near the closure of `Ω`. For bounded Lipschitz domains the classical
-theorem says that there is exactly one such field, up to sets of area zero. -/
+theorem says that there is exactly one such field, up to sets of area zero. Here it is a condition on `Ω` and `n`, not proved for any domain. -/
 structure IsOutwardNormal (Ω : Set Space) (n : Space → Vec) : Prop where
   measurable : Measurable n
   unit : ∀ᵐ x ∂area.restrict (frontier Ω), n x ⬝ᵥ n x = 1
@@ -432,7 +432,7 @@ variable {ι : Type*} {mat : ι → ℝ → Coeffs 3} {Tmin Tmax τ : ℝ} {Ω :
 def loss (s : WeakBody mat Tmin Tmax τ Ω) (r lam : ℝ → ℝ) (T0 : ℝ) (x : Space) (t : ℝ) : ℝ :=
   wr r T0 (s.T x t) * ((mat (s.entry x t) (s.T x t)).M (s.T x t) (r (s.T x t)) (s.J x t) (s.g x t) + lam (s.T x t) * (s.J x t ⬝ᵥ s.g x t))
 end WeakBody
-/-- A weak periodic state, conditions (S1) to (S5): one body without a supply of heat inside, and no net current flows from hot to cold: `∫∫ J · ∇Λ(T) = 0` for every Lipschitz function `Λ`. -/
+/-- A weak periodic state, conditions (S1) to (S5): one body without a supply of heat inside, and no net current flows from hot to cold: `∫∫ J · ∇Λ(T) = 0` for every Lipschitz function `Λ`. Where `T` is constant this says nothing about `J`. -/
 structure WeakPeriodicState {ι : Type*} (mat : ι → ℝ → Coeffs 3) (Tmin Tmax τ : ℝ) (Ω : Set Space) extends WeakBody mat Tmin Tmax τ Ω where
   no_supply : ∀ x t, f x t = 0
   no_net_current : ∀ (K : NNReal) (Λ : ℝ → ℝ), LipschitzOnWith K Λ (Icc Tmin Tmax) → ∀ G : Space → ℝ → Vec, Measurable (fun p : Space × ℝ => G p.1 p.2) →
@@ -739,7 +739,7 @@ def MovingDevice.exchangeHeat (D : MovingDevice mat Tmin Tmax τ) : HeatExchange
     if i = 0 then HeatExchange.ofDensity (surfaceMeasure ((D.body k).Ω 0) τ) (fun y => (D.body k).pull (D.body k).Tb y.1 y.2) (fun y => D.outer k y.1 y.2) (D.integrable_outer k)
     else HeatExchange.ofDensity (bodyMeasure ((D.body k).Ω 0) τ) (fun y => (D.body k).pull (D.body k).T y.1 y.2) (fun y => D.supply k y.1 y.2) (D.integrable_supply k)
 /-- The heat that a device can exchange. "Every device of the paper" in the comments below means these. `Q` is the heat that enters and leaves
-* a smooth device whose pieces touch, or
+* a smooth device whose pieces touch (with the formula of Gauss and Green for each piece, `IsOutwardNormal`), or
 * a weak periodic state, or
 * a device of several bodies with interfaces, heat supplied inside, friction and exchange of heat at a distance, if one of the cases (a), (b), (c) of Lemma 9 holds at almost every place and time of the interfaces, or
 * a device of moving bodies with the same additions, under the same condition for the contacts, or
@@ -811,7 +811,8 @@ theorem lemma_3 {mat : (Fin 3 → ℝ) → ι → ℝ → Coeffs 3} {Tmin Tmax T
     bHigh (mat B) T = (ENNReal.ofReal (aLow (mat (-B)) T))⁻¹ := by sorry
 end Materials
 /-- **Lemma 4** (Seebeck and Nernst effect together), for planar entries that obey the second law, with `ρ, κ > 0`, and `T > 0`. With `x = (S - σ)² T / (ρ κ)` and `y = N² T / (ρ κ)`, the second law requires `y ≤ 1`. A ratio `r ≥ 0` is admissible if and only if there is
-a `σ` with `(r-1)² x + (r+1)² y ≤ 4 r` for all entries, and for one entry, that is for given numbers `x, y ≥ 0`, `y ≤ 1` and `x + y > 0` the smallest and the largest such `r` are `(√(1+x) - √(1-y)) / (√(1+x) + √(1-y))` and its reciprocal. -/
+a `σ` with `(r-1)² x + (r+1)² y ≤ 4 r` for all entries. For one entry and a fixed `σ`, that is for given numbers `x, y ≥ 0`, `y ≤ 1` and `x + y > 0`, the smallest and the largest `r` with this inequality are `(√(1+x) - √(1-y)) / (√(1+x) + √(1-y))` and its reciprocal.
+They bound the ratios that this `σ` allows, in general not all admissible ratios. -/
 theorem lemma_4 {ι : Type*} {T : ℝ} (hT : 0 < T) (rho hall S N kappa leduc : ι → ℝ) (h : ∀ m, (planar T (rho m) (hall m) (S m) (N m) (kappa m) (leduc m)).IsPhysical T) :
     (∀ m, N m ^ 2 * T / (rho m * kappa m) ≤ 1) ∧
     (∀ r : ℝ, 0 ≤ r → (AdmissibleRatio (fun m _ => planar T (rho m) (hall m) (S m) (N m) (kappa m) (leduc m)) T r ↔
@@ -824,18 +825,18 @@ theorem lemma_4 {ι : Type*} {T : ℝ} (hT : 0 < T) (rho hall S N kappa leduc : 
 section Law
 variable {ι : Type*} [TopologicalSpace ι] [CompactSpace ι] [Nonempty ι] {mat : ι → ℝ → Coeffs 3} {Tmin Tmax τ : ℝ}
 /-- **Theorem 1** (the law), for a list as in Lemma 1 and every smooth device with side connections and a period `τ > 0`: `∫ w_r dμ ≤ 0` for every bounded measurable `r` that is between `a` and `b` at every temperature that occurs in the device, and the loss formula
-holds with every bounded measurable choice of the numbers `λ(T)` that are admissible with `r(T)` at these temperatures. Such a choice exists by Lemma 1. -/
+holds with every bounded measurable choice of the numbers `λ(T)` that are admissible with `r(T)` at these temperatures. Such a choice exists by Lemma 1. The formula of Gauss and Green for each piece is a condition (`IsOutwardNormal`). -/
 theorem theorem_1_side_connected (h : CompactList mat Tmin Tmax) (hτ : 0 < τ) (s : SmoothDevice mat Tmin Tmax τ) {Q : HeatExchange} (hQ : s.Exchanges Q) {r : ℝ → ℝ} (hr : Measurable r)
     (hrb : ∃ C : ℝ, ∀ T ∈ Icc Tmin Tmax, |r T| ≤ C) (hab : ∀ T ∈ s.temperatures, aLow mat T ≤ r T ∧ ENNReal.ofReal (r T) ≤ bHigh mat T) {T0 : ℝ} (hT0 : T0 ∈ Icc Tmin Tmax) :
     Q.weighted (wr r T0) ≤ 0 ∧ ∀ lam : ℝ → ℝ, Measurable lam → (∃ C : ℝ, ∀ T ∈ Icc Tmin Tmax, |lam T| ≤ C) → (∀ T ∈ s.temperatures, Admissible mat T (r T) (lam T)) →
       Q.weighted (wr r T0) = -∫ t in (0 : ℝ)..τ, ∑ k, ∫ x in s.Ω k, s.loss r lam T0 k x t := by sorry
 /-- **Theorem 1** (the law), for a list as in Lemma 1 and every smooth device whose pieces touch, with a period `τ > 0`: `∫ w_r dμ ≤ 0` for every bounded measurable `r` that is between `a` and `b` at every temperature that occurs in the device, and the loss formula
-holds with every bounded measurable choice of the numbers `λ(T)` that are admissible with `r(T)` at these temperatures. -/
+holds with every bounded measurable choice of the numbers `λ(T)` that are admissible with `r(T)` at these temperatures. The formula of Gauss and Green for each piece is a condition (`IsOutwardNormal`). -/
 theorem theorem_1 (h : CompactList mat Tmin Tmax) (hτ : 0 < τ) (D : JoinedDevice mat Tmin Tmax τ) {Q : HeatExchange} (hQ : D.IsExchange Q) {r : ℝ → ℝ} (hr : Measurable r)
     (hrb : ∃ C : ℝ, ∀ T ∈ Icc Tmin Tmax, |r T| ≤ C) (hab : ∀ T ∈ D.temperatures, aLow mat T ≤ r T ∧ ENNReal.ofReal (r T) ≤ bHigh mat T) {T0 : ℝ} (hT0 : T0 ∈ Icc Tmin Tmax) :
     Q.weighted (wr r T0) ≤ 0 ∧ ∀ lam : ℝ → ℝ, Measurable lam → (∃ C : ℝ, ∀ T ∈ Icc Tmin Tmax, |lam T| ≤ C) → (∀ T ∈ D.temperatures, Admissible mat T (r T) (lam T)) →
       Q.weighted (wr r T0) = -∫ t in (0 : ℝ)..τ, ∑ k, ∫ x in D.Ω k, D.loss r lam T0 k x t := by sorry
-/-- **The law** holds for a list as in Lemma 1 and the heat that any device of the paper exchanges: those of Theorems 1 and 3, Lemma 9 and Proposition 2, and the cascades of Theorem 2. `DeviceExchange` names them with their conditions. -/
+/-- **The law** holds for a list as in Lemma 1 and the heat that any device of the paper exchanges: those of Theorems 1 and 3, Lemma 9 and Proposition 2, and the cascades of Theorem 2. `DeviceExchange` names them with their conditions, for smooth devices also the formula of Gauss and Green for each piece. -/
 theorem law_for_devices (h : CompactList mat Tmin Tmax) {Q : HeatExchange} (hQ : DeviceExchange mat Tmin Tmax Q) : Q.ObeysLaw mat Tmin Tmax := by sorry
 /-- **Corollary 1** (generator), for a list as in Lemma 1, every device of the paper and `Tc ≤ Th` in the interval. If heat enters only where the surface is at most at `Th` and leaves only where it is at least at `Tc`, the work is at most `1 - exp(-∫ a dT / T)`, from
 `Tc` to `Th`, times all the heat that enters. -/

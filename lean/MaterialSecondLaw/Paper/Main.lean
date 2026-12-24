@@ -62,7 +62,7 @@ theorem lemma_3 {mat : (Fin 3 → ℝ) → ι → ℝ → Coeffs 3} {Tmin Tmax T
 end Materials
 
 /-- **Lemma 4** (Seebeck and Nernst effect together), for planar entries that obey the second law, with `ρ, κ > 0`, and `T > 0`. With `x = (S - σ)² T / (ρ κ)` and `y = N² T / (ρ κ)`, the second law requires `y ≤ 1`. A ratio `r ≥ 0` is admissible if and only if there is a `σ` with `(r-1)² x + (r+1)² y ≤ 4 r` for all
-entries, and for one entry, that is for given numbers `x, y ≥ 0`, `y ≤ 1` and `x + y > 0` the smallest and the largest such `r` are `(√(1+x) - √(1-y)) / (√(1+x) + √(1-y))` and its reciprocal. -/
+entries. For one entry and a fixed `σ`, that is for given numbers `x, y ≥ 0`, `y ≤ 1` and `x + y > 0`, the smallest and the largest `r` with this inequality are `(√(1+x) - √(1-y)) / (√(1+x) + √(1-y))` and its reciprocal. They bound the ratios that this `σ` allows, in general not all admissible ratios. -/
 theorem lemma_4 {ι : Type*} {T : ℝ} (hT : 0 < T) (rho hall S N kappa leduc : ι → ℝ) (h : ∀ m, (planar T (rho m) (hall m) (S m) (N m) (kappa m) (leduc m)).IsPhysical T) :
     (∀ m, N m ^ 2 * T / (rho m * kappa m) ≤ 1) ∧
     (∀ r : ℝ, 0 ≤ r → (AdmissibleRatio (fun m _ => planar T (rho m) (hall m) (S m) (N m) (kappa m) (leduc m)) T r ↔
@@ -79,7 +79,7 @@ section Law
 variable {ι : Type*} [TopologicalSpace ι] [CompactSpace ι] [Nonempty ι] {mat : ι → ℝ → Coeffs 3} {Tmin Tmax τ : ℝ}
 
 /-- **Theorem 1** (the law), for a list as in Lemma 1 and every smooth device with side connections and a period `τ > 0`: `∫ w_r dμ ≤ 0` for every bounded measurable `r` that is between `a` and `b` at every temperature that occurs in the device, and the loss formula
-holds with every bounded measurable choice of the numbers `λ(T)` that are admissible with `r(T)` at these temperatures. Such a choice exists by Lemma 1. -/
+holds with every bounded measurable choice of the numbers `λ(T)` that are admissible with `r(T)` at these temperatures. Such a choice exists by Lemma 1. The formula of Gauss and Green for each piece is a condition (`IsOutwardNormal`). -/
 theorem theorem_1_side_connected (h : CompactList mat Tmin Tmax) (hτ : 0 < τ) (s : SmoothDevice mat Tmin Tmax τ) {Q : HeatExchange} (hQ : s.Exchanges Q) {r : ℝ → ℝ} (hr : Measurable r)
     (hrb : ∃ C : ℝ, ∀ T ∈ Icc Tmin Tmax, |r T| ≤ C) (hab : ∀ T ∈ s.temperatures, aLow mat T ≤ r T ∧ ENNReal.ofReal (r T) ≤ bHigh mat T) {T0 : ℝ} (hT0 : T0 ∈ Icc Tmin Tmax) :
     Q.weighted (wr r T0) ≤ 0 ∧ ∀ lam : ℝ → ℝ, Measurable lam → (∃ C : ℝ, ∀ T ∈ Icc Tmin Tmax, |lam T| ≤ C) → (∀ T ∈ s.temperatures, Admissible mat T (r T) (lam T)) →
@@ -92,14 +92,14 @@ theorem theorem_1_side_connected (h : CompactList mat Tmin Tmax) (hτ : 0 < τ) 
   exact mul_nonneg (wr_pos _ _ _).le (hadm _ ⟨k, x, subset_closure hx, t, rfl⟩ _ _ _)
 
 /-- **Theorem 1** (the law), for a list as in Lemma 1 and every smooth device whose pieces touch, with a period `τ > 0`: `∫ w_r dμ ≤ 0` for every bounded measurable `r` that is between `a` and `b` at every temperature that occurs in the device, and the loss formula
-holds with every bounded measurable choice of the numbers `λ(T)` that are admissible with `r(T)` at these temperatures. -/
+holds with every bounded measurable choice of the numbers `λ(T)` that are admissible with `r(T)` at these temperatures. The formula of Gauss and Green for each piece is a condition (`IsOutwardNormal`). -/
 theorem theorem_1 (h : CompactList mat Tmin Tmax) (hτ : 0 < τ) (D : JoinedDevice mat Tmin Tmax τ) {Q : HeatExchange} (hQ : D.IsExchange Q) {r : ℝ → ℝ} (hr : Measurable r)
     (hrb : ∃ C : ℝ, ∀ T ∈ Icc Tmin Tmax, |r T| ≤ C) (hab : ∀ T ∈ D.temperatures, aLow mat T ≤ r T ∧ ENNReal.ofReal (r T) ≤ bHigh mat T) {T0 : ℝ} (hT0 : T0 ∈ Icc Tmin Tmax) :
     Q.weighted (wr r T0) ≤ 0 ∧ ∀ lam : ℝ → ℝ, Measurable lam → (∃ C : ℝ, ∀ T ∈ Icc Tmin Tmax, |lam T| ≤ C) → (∀ T ∈ D.temperatures, Admissible mat T (r T) (lam T)) →
       Q.weighted (wr r T0) = -∫ t in (0 : ℝ)..τ, ∑ k, ∫ x in D.Ω k, D.loss r lam T0 k x t :=
   theorem_1_side_connected h hτ D.toSmoothDevice (D.exchanges hτ hQ) hr hrb hab hT0
 
-/-- **The law** holds for a list as in Lemma 1 and the heat that any device of the paper exchanges: those of Theorems 1 and 3, Lemma 9 and Proposition 2, and the cascades of Theorem 2. `DeviceExchange` names them with their conditions. -/
+/-- **The law** holds for a list as in Lemma 1 and the heat that any device of the paper exchanges: those of Theorems 1 and 3, Lemma 9 and Proposition 2, and the cascades of Theorem 2. `DeviceExchange` names them with their conditions, for smooth devices also the formula of Gauss and Green for each piece. -/
 theorem law_for_devices (h : CompactList mat Tmin Tmax) {Q : HeatExchange} (hQ : DeviceExchange mat Tmin Tmax Q) : Q.ObeysLaw mat Tmin Tmax := by
   induction hQ with
   | joined hτ D Q hQ =>

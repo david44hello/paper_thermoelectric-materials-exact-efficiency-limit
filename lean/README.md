@@ -9,20 +9,21 @@ Checked with lake comparator and nanoda.
 
 Theorem numbers as in version 1 of the paper.
 
-This folder proves all numbered results of the paper in Lean 4. They say how much heat devices made of a given list of thermoelectric materials can turn into work, and how little work they need to pump heat, whatever their shape.
+This folder proves all numbered results of the paper in Lean 4. They say how much heat devices made of a given list of thermoelectric materials can turn into work, and how little work they need to pump heat, whatever their shape, under the conditions named below.
 
 **Proved:**
 
-- **Theorems 1 and 3** (the law, with an exact formula for the losses), for devices in three dimensions, steady or periodic: for finitely many pieces of material with smooth fields, also with side connections, and for weak periodic states.
+- **Theorems 1 and 3** (the law, with an exact formula for the losses), for devices in three dimensions, steady or periodic: for finitely many pieces of material with smooth fields, also with side connections, under the condition on the geometry named below, and for weak periodic states.
 - **Corollaries 1 to 4** (generators; refrigerators and heat pumps, for `b` bounded between the two temperatures; cooling with heat alone; work from a cooling stream), for all devices of Theorems 1 to 3 and Proposition 2.
 - **Theorem 2** (the converse), for a finite list with Lipschitz coefficients, the second law in the strict form, and bounded `b`. For isotropic materials without a magnetic field it is also proved under the conditions of the abstract.
-- **Corollary 5** (the limits are exact), for a list as in Theorem 2, with `b` bounded where heat is pumped.
+- **Corollary 5** (the limits are exact), for a list as in Lemma 5, with `b` bounded where heat is pumped.
 - **Propositions 1 and 2** (the rate `C/k²` for couples; switches, heat supplied inside, heat exchange at a distance, motion and friction) and **Lemmas 1 to 9**.
 
-**Assumed:** nothing but Lean's three axioms `propext`, `Classical.choice` and `Quot.sound`. No theorem has a step of the paper or a result of others as a hypothesis. The chain rule for weak derivatives comes in part from another library. It is proved there and included here (see `NOTICE`).
+**Assumed:** both forms of Theorem 1 assume the formula of Gauss and Green for each piece of the device, for all vector fields that are continuously differentiable near the closure of the piece. This is part of the definition of the outward normal (`IsOutwardNormal`), and `law_for_devices` and Corollaries 1 to 4 have the same condition for smooth devices. For bounded Lipschitz domains, as in the paper, it is the classical theorem. To establish it for concrete domains is outside the compared theorems. A weak state is given with its surface temperature, the trace of its temperature. That every state has a trace is the classical trace theorem, which is not proved here either. No step of the paper and no other result of others is a hypothesis, and the proofs use only Lean's three axioms `propext`, `Classical.choice` and `Quot.sound`. The chain rule for weak derivatives comes in part from another library. It is proved there and included here (see `NOTICE`).
 
 **Not in Lean:**
 
+- That a concrete domain fulfils the formula of Gauss and Green, and that every weak state has a trace.
 - The numbers for measured materials (Section 7), among them the 23.3 and 13.1 percent of the abstract, and the numerical tests (Section 8).
 - The devices outside the assumptions, and transport that is not linear (Section 9).
 - That the power is the sum of potential times current over the terminals, and the step from the condition on the circuits to the currents at each temperature (Section 2). Contacts, wires, loads and side connections are not objects of their own in Lean.
