@@ -1,0 +1,41 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "MaterialSecondLaw.lemma_1",
+    "MaterialSecondLaw.lemma_2",
+    "MaterialSecondLaw.lemma_3",
+    "MaterialSecondLaw.lemma_4",
+    "MaterialSecondLaw.theorem_1_side_connected",
+    "MaterialSecondLaw.theorem_1",
+    "MaterialSecondLaw.law_for_devices",
+    "MaterialSecondLaw.corollary_1",
+    "MaterialSecondLaw.corollary_2",
+    "MaterialSecondLaw.corollary_3",
+    "MaterialSecondLaw.corollary_4",
+    "MaterialSecondLaw.lemma_5",
+    "MaterialSecondLaw.lemma_6",
+    "MaterialSecondLaw.lemma_7",
+    "MaterialSecondLaw.theorem_2",
+    "MaterialSecondLaw.law_for_cascades",
+    "MaterialSecondLaw.theorem_2_isotropic",
+    "MaterialSecondLaw.corollary_5_generator",
+    "MaterialSecondLaw.corollary_5_refrigerator",
+    "MaterialSecondLaw.corollary_5_heat_pump",
+    "MaterialSecondLaw.corollary_5_heat_driven",
+    "MaterialSecondLaw.corollary_5_stream",
+    "MaterialSecondLaw.proposition_1",
+    "MaterialSecondLaw.theorem_3",
+    "MaterialSecondLaw.lemma_8",
+    "MaterialSecondLaw.lemma_9",
+    "MaterialSecondLaw.proposition_2",
+    "MaterialSecondLaw.proposition_2_motion"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

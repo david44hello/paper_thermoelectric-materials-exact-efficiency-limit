@@ -1,0 +1,278 @@
+version: v0.4
+project:
+  name: >-
+    An exact second law for thermoelectric devices made of given materials
+  description: >-
+    All numbered results of the paper, for thermoelectric devices made of a given list of materials. For an entry
+    of the list at the temperature T, with the current density J, the electromotive field E = rho J - S g and the
+    heat flux q = Pi J + kappa g, where g is minus the gradient of the temperature, a number r >= 0 is admissible
+    if there is one number lambda with J.E + r q.g/T + lambda J.g >= 0 for all J, g and all entries. a(T) is the
+    smallest admissible number and b(T) <= infinity the supremum of all. All temperatures lie in a compact
+    interval of positive numbers. The list is not empty and compact, with coefficients that are continuous in the
+    entry and the temperature together, and every entry obeys the second law, with positive definite symmetric
+    parts of rho and kappa, unless something else is said. The weight is w_r(T) = exp(-int_{T_0}^T r(s) ds/s).
+    (lemma_1) Lemma 1: the admissible numbers form the closed interval from a to b, 0 <= a <= 1 <= b, a and b are
+    measurable, and for every bounded measurable r between a and b lambda can be chosen as a bounded measurable
+    function of the temperature. (lemma_2) Lemma 2: for 3 x 3 matrices, without a magnetic field a =
+    (sqrt(1+zT)-1)/(sqrt(1+zT)+1) and b = 1/a (with 1/0 = infinity), where zT = min_sigma sup_m T
+    lambda_max(kappa^(-1/2) (S - sigma)^T rho^(-1) (S - sigma) kappa^(-1/2)) with a number sigma, and for
+    isotropic entries z is the figure of merit of the best couple. (lemma_3) Lemma 3: for 3 x 3 matrices, if the
+    Onsager-Casimir relations hold, b in the field B is 1/a in the field -B, with 1/0 = infinity. (lemma_4) Lemma
+    4: the condition for admissible numbers for planar devices with the Seebeck and the Nernst effect, with its
+    two roots for one entry. (theorem_1, theorem_1_side_connected) Theorem 1, the law: for every device in three
+    dimensions that consists of finitely many bounded pieces with surfaces of finite area and an outward normal,
+    with fields that are smooth in each piece, up to its boundary, in a steady or periodic state, that stores
+    energy only as heat and does only electric work, and in which no charge is stored and no net current flows
+    from hot to cold, and for every bounded measurable r that is between a and b at the temperatures that occur in
+    the device, the net heat (heat that leaves counts negative), weighted with w_r at the temperature of the
+    surface, adds up to at most zero, with an exact formula for the difference. The second form is for devices
+    with side connections, which count by the net current and the net heat at each temperature. (law_for_devices)
+    The law for all devices of the numbered results: those of Theorems 1 and 3, those of Lemma 9 and Proposition 2
+    with interfaces of the three kinds of Lemma 9, and the cascades of Theorem 2. Their heat is counted by its net
+    amount at each temperature. (corollary_1, corollary_2, corollary_3, corollary_4) Corollaries 1 to 4, for all
+    these devices: an upper bound for the work of a generator, lower bounds for the work that a refrigerator or a
+    heat pump needs, for bounded b, and upper bounds for the cooling with heat alone and for the work from a
+    cooling stream. (lemma_5) Lemma 5: for a finite list with Lipschitz coefficients and the second law in a
+    strict form, a < 1 < b, |lambda| <= C (1 + r), a is Lipschitz, and admissible pairs with r <= 1 can be shifted
+    towards (1, 0). For bounded b, b is Lipschitz too, and the shift holds for all admissible pairs. (theorem_2)
+    Theorem 2, the converse: under these assumptions, with b bounded, if heats Q_i at finitely many temperatures
+    T_0 < ... < T_n satisfy all inequalities of the law strictly, a steady cascade of finitely many stages with an
+    ideal resistor at the coldest plate takes exactly these heats per unit of time and gives out the power sum
+    Q_i. For isotropic materials without a magnetic field all stages are thermocouples of two straight legs with
+    insulated sides. (law_for_cascades) Every such cascade obeys the law, and its work is the sum of the heats
+    that it takes. (theorem_2_isotropic) The same as Theorem 2, for increasing temperatures T_0 < ... < T_n and a
+    finite list of isotropic materials with Lipschitz coefficients rho, kappa > 0 and S, without a magnetic field,
+    if the Seebeck coefficients are at no temperature all equal. (lemma_6) Lemma 6: the largest value of the
+    weighted sum of the heats, for bounded b. (lemma_7) Lemma 7: under the assumptions of Theorem 2, for every
+    heat F that is not zero and every small enough difference delta > 0 of temperature, one thin stage that takes
+    F from the hotter plate and gives to the colder plate at most C delta^2 |F| more than the least heat that the
+    law allows. (corollary_5_generator, corollary_5_refrigerator, corollary_5_heat_pump, corollary_5_heat_driven,
+    corollary_5_stream) Corollary 5: under the assumptions of Lemma 5, and with b bounded where heat is pumped,
+    cascades come as close to the bounds of Corollaries 1 to 4 as one likes. (proposition_1) Proposition 1: under
+    the assumptions of Theorem 2 and for T_c < T_h, for isotropic materials without a magnetic field, with one
+    couple of different Seebeck coefficients that is the best at all temperatures, suitable cascades of k couples
+    with equal steps of T or ln T reach the bounds for generators and coolers up to C/k^2, for the heat 1 from the
+    hot or the cold reservoir, for all large k, and do not pass them. (theorem_3) Theorem 3: the loss formula and
+    the law for weak periodic states in a bounded Lipschitz domain. (lemma_8) Lemma 8: the chain rule for weak
+    derivatives with a bounded measurable derivative. (lemma_9) Lemma 9: the additional term of the loss formula
+    for interfaces, and its sign for contacts with electrical resistance or friction and no jump of temperature,
+    for contacts without a current that give out no power and whose colder side gives off no heat, and for thin
+    layers of materials of the list. (proposition_2, proposition_2_motion) Proposition 2: the law remains true
+    with switches, heat supplied inside, heat exchange at a distance from hotter to colder places, and friction,
+    and for bodies that move without a change of volume, each with a bounded velocity that is Lipschitz in space,
+    slide on each other, touch and separate, if at almost every place and time of an interface or contact one of
+    the three cases of Lemma 9 holds.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math-ph, math.AP]
+  msc2020: [80A10, 35Q79, 80M50, 82D37]
+sources:
+- title: "Thermoelectric Materials Set an Exact Efficiency Limit That No Device Design Can Beat"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25587460
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25587460
+  relationship: formalizes
+  note: >-
+    Preprint, version 1 (10.5281/zenodo.25587461). 10.5281/zenodo.25587460 is the concept DOI for all versions.
+    The numbers of the compared statements are those of version 1.
+related_formalizations:
+- id: https://github.com/TauCetiProject/TauCeti/tree/040e460d13a5
+  relationship: builds-on
+  note: >-
+    Lean library by the Tau Ceti contributors, Apache License 2.0. The folder MaterialSecondLaw/External/TauCeti
+    has 32 of its files, shortened, on weak derivatives, mollification, Sobolev spaces and the chain rule for
+    functions with a continuous derivative.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    An exact second law for thermoelectric devices made of given materials
+  abstract: >-
+    Machine-checked proofs of all numbered results of the source paper: Theorems 1 to 3, Lemmas 1 to 9,
+    Corollaries 1 to 5 and Propositions 1 and 2. The devices have local transport, store energy only as heat,
+    store no charge, do only electric work, and let no net current flow from hot to cold. The net heat that such a
+    device takes in (heat that leaves counts negative), weighted with an explicit function of the temperature that
+    depends only on the list of its materials, never adds up to more than zero. This gives upper bounds for the
+    work of generators, for the cooling with heat alone and for the work from a cooling stream, and lower bounds
+    for the work that coolers and heat pumps need, for devices of any shape in three dimensions, steady or
+    periodic. Conversely, cascades of finitely many stages take every set of heats from finitely many reservoirs
+    that satisfies these inequalities strictly, under the conditions of Theorem 2, and then the bounds are exact.
+    No theorem assumes a result of others.
+status:
+  scope: >-
+    The 28 compared theorems state all numbered results of the paper, the law for the devices of all these results
+    in one statement, the law for the cascades of the converse, and Theorem 2 with the conditions that the
+    abstract names for isotropic materials. No theorem assumes a result of others or an open step of the paper.
+    The outward normal is defined by the formula of Gauss and Green, and the trace by approximation with functions
+    that are continuously differentiable up to the boundary, so neither theorem is an assumption. That a given
+    domain has such a normal is not proved. The chain rule for functions with a continuous derivative is proved in
+    32 files from the library Tau Ceti that are part of this library. Not formalized are: the limits for measured
+    materials (Section 7), among them the 23.3 and 13.1 percent of the abstract; the numerical tests (Section 8);
+    the devices outside the assumptions and transport that is not linear (Section 9); that the power is the sum of
+    potential times current over the terminals, and the step from the condition on the circuits to the currents at
+    each temperature (Section 2); the remarks without a number of Sections 3 to 6, among them those on a single
+    material, mirror images, crystals, composites, pulsed heating, the number of stages, and the limits of all
+    exchanges of heat; and in Appendix A reservoirs without an integrable heat supply, the example of a poor
+    contact, open streams, stored charge, several currents and two temperatures at one place. CLAIM_MAP.tsv lists
+    all of this.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    The number lambda is written lam. The work of a period is the heat that enters minus the heat that leaves.
+    Smooth devices consist of finitely many pieces, and the surface of each is an outer part and parts at which it
+    touches one other piece. The condition on the terminals is used in the form that the paper derives from it:
+    the currents through the outer surface add up to zero for every set of temperatures at each time. In Theorem 3
+    the values of the trace are asked to lie in the interval of the temperatures. Moving bodies are described in
+    the coordinates of their particles, and heat and current at their surfaces and contacts are given per area at
+    the time 0. Reservoirs are counted from 0. The height of each block of the converse is 1. The contacts, wires,
+    loads and side connections of the converse are not objects of their own: the fields of a block depend on its
+    height only, so the flow through its four sides adds up to zero at each height, no net current flows through a
+    plate, and the power is the integral of -J.E. Some proofs take another route than the printed ones,
+    WHAT_TO_READ.md has the details.
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: MaterialSecondLaw
+  statements:
+  - source: "Lemma 1, Section 3. For a compact list that is not empty, with coefficients that are continuous in the entry and the temperature together."
+    lean: MaterialSecondLaw.lemma_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Lemma 2, Section 3. For 3 x 3 matrices, for entries without a magnetic field, and for isotropic entries."
+    lean: MaterialSecondLaw.lemma_2
+    module: RegistryChallenge
+    status: proved
+  - source: "Lemma 3, Section 3. For 3 x 3 matrices, for the list in the field B and the same list in the field -B, under the Onsager-Casimir relations."
+    lean: MaterialSecondLaw.lemma_3
+    module: RegistryChallenge
+    status: proved
+  - source: "Lemma 4, Section 3. For planar entries that obey the second law, with rho, kappa > 0, and T > 0."
+    lean: MaterialSecondLaw.lemma_4
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1, Section 4, for devices with side connections as described in Section 6. For r between a and b at the temperatures that occur in the device."
+    lean: MaterialSecondLaw.theorem_1_side_connected
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1, Section 4, for smooth devices whose pieces touch. For r between a and b at the temperatures that occur in the device."
+    lean: MaterialSecondLaw.theorem_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorems 1 and 3, Lemma 9 and Proposition 2: the law for the devices of all these results, and for the cascades of Theorem 2."
+    lean: MaterialSecondLaw.law_for_devices
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 1, Section 5. For T_c <= T_h."
+    lean: MaterialSecondLaw.corollary_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 2, Section 5. For T_c <= T_h and b bounded between them."
+    lean: MaterialSecondLaw.corollary_2
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 3, Section 5. For T_c < T_0 < T_h and Q_h > 0."
+    lean: MaterialSecondLaw.corollary_3
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 4, Section 5. For T_0 <= T_h and an integrable heat capacity C >= 0."
+    lean: MaterialSecondLaw.corollary_4
+    module: RegistryChallenge
+    status: proved
+  - source: "Lemma 5, Section 6. For matrices of any size d >= 1 and a finite list with Lipschitz coefficients and the second law in the strict form."
+    lean: MaterialSecondLaw.lemma_5
+    module: RegistryChallenge
+    status: proved
+  - source: "Lemma 6, Section 6. For a list as in Lemma 1, bounded b and increasing temperatures T_i."
+    lean: MaterialSecondLaw.lemma_6
+    module: RegistryChallenge
+    status: proved
+  - source: "Lemma 7, Section 6. For a list as in Lemma 5, bounded b, every F that is not zero, and a small enough difference of temperature."
+    lean: MaterialSecondLaw.lemma_7
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2, Section 6. For increasing temperatures T_i and a finite list with Lipschitz coefficients, the second law in the strict form, and bounded b."
+    lean: MaterialSecondLaw.theorem_2
+    module: RegistryChallenge
+    status: proved
+  - source: "The law for cascades: the devices of Theorem 2 obey the law, Section 6. For a list as in Lemma 5."
+    lean: MaterialSecondLaw.law_for_cascades
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 2 with the conditions of the abstract: a finite list of isotropic materials without a magnetic field, with Lipschitz coefficients, rho, kappa > 0, whose Seebeck coefficients are at no temperature all equal."
+    lean: MaterialSecondLaw.theorem_2_isotropic
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 5, Section 6, generators, for a list as in Lemma 5."
+    lean: MaterialSecondLaw.corollary_5_generator
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 5, Section 6, refrigerators, for a list as in Lemma 5 and b bounded between T_c and T_h."
+    lean: MaterialSecondLaw.corollary_5_refrigerator
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 5, Section 6, heat pumps, for a list as in Lemma 5 and b bounded between T_c and T_h."
+    lean: MaterialSecondLaw.corollary_5_heat_pump
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 5, Section 6, coolers driven by heat, for a list as in Lemma 5, T_c < T_0 < T_h and b bounded between T_c and T_0."
+    lean: MaterialSecondLaw.corollary_5_heat_driven
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 5, Section 6, streams, for a list as in Lemma 5 and an integrable heat capacity C >= 0."
+    lean: MaterialSecondLaw.corollary_5_stream
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 1, Section 6. For a list as in Lemma 5, bounded b, T_c < T_h, and isotropic entries without a magnetic field of which the same two, with different Seebeck coefficients, are the best couple at all temperatures."
+    lean: MaterialSecondLaw.proposition_1
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 3, Appendix A.1. For bounded measurable r >= 0 and lambda that are admissible at every temperature."
+    lean: MaterialSecondLaw.theorem_3
+    module: RegistryChallenge
+    status: proved
+  - source: "Lemma 8, Appendix A.1, with the statement on null sets."
+    lean: MaterialSecondLaw.lemma_8
+    module: RegistryChallenge
+    status: proved
+  - source: "Lemma 9, Appendix A.2, the additional term and its sign in the cases (a), (b) and (c)."
+    lean: MaterialSecondLaw.lemma_9
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 2, Appendix A.3, parts (a), (b), (c) and (e), for bodies at rest and interfaces of the three kinds of Lemma 9."
+    lean: MaterialSecondLaw.proposition_2
+    module: RegistryChallenge
+    status: proved
+  - source: "Proposition 2, Appendix A.3, all parts (a) to (e) together, with moving bodies and contacts of the three kinds of Lemma 9."
+    lean: MaterialSecondLaw.proposition_2_motion
+    module: RegistryChallenge
+    status: proved
