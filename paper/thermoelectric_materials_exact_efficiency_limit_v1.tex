@@ -1,0 +1,705 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,graphicx,enumitem,needspace}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\hypersetup{
+  pdftitle={Thermoelectric Materials Set an Exact Efficiency Limit That No Device Design Can Beat},
+  pdfauthor={Dave Goel}
+}
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{1.6ex plus .5ex minus .2ex}{-0.8em}{\normalfont\bfseries}}
+\makeatother
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\R}{\mathbb R}
+\newcommand{\JJ}{\mathbf J}
+\newcommand{\EE}{\mathbf E}
+\newcommand{\BB}{\mathbf B}
+\newcommand{\qq}{\mathbf q}
+\newcommand{\gv}{\mathbf g}
+\newcommand{\nn}{\mathbf n}
+\newcommand{\xx}{\mathbf x}
+\newcommand{\dv}{\operatorname{div}}
+\newcommand{\Tc}{T_{\mathrm c}}
+\newcommand{\Th}{T_{\mathrm h}}
+\newcommand{\Tz}{T_0}
+\newcommand{\sym}{_{\mathrm s}}
+
+\title[Exact efficiency limits of thermoelectric materials]{Thermoelectric Materials Set an Exact Efficiency Limit That No Device Design Can Beat}
+\author{Dave Goel}
+\subjclass[2020]{Primary 80A10; Secondary 35Q79, 80M50, 82D37}
+\keywords{thermoelectric generator, Peltier cooler, efficiency limit, second law of thermodynamics, Clausius inequality, figure of merit, thermocouple cascade, thermoelectric composites, Nernst effect, waste heat recovery}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25587461}{December 24, 2026, 04:00 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/XQBHB.ZZDQV}{mathpreprints.org/XQBHB.ZZDQV}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Clausius's inequality limits what any engine or refrigerator can do, but it does not know the material of the machine. Solid-state heat engines and coolers stay far below it. Sharper limits are known only in special cases, such as steady thermocouples described by one coordinate, and gains from composites, magnetic fields and pulses have been reported. We prove the exact law. For a given list of materials, leads and contacts included, the heat that a device takes in, weighted with an explicit function of temperature, never sums to a positive value over a cycle. This holds in three dimensions for every device with local transport that stores energy only as heat and does only electric work: for any shape and composition, any number of reservoirs, steady or pulsed, and in a magnetic field. For isotropic materials without a magnetic field, the best pair at each temperature sets the weight, so the figure of merit engineers use for two legs limits everything built from them. For them the law is also sufficient, if the list is finite, the properties are smooth and the Seebeck coefficients never all equal: with ideal contacts, cascades of couples approach every exchange of heat with finitely many reservoirs that it allows. This gives exact limits of generators, coolers, heat-driven coolers and waste-heat recovery, and a formula that locates every loss. We evaluate the law for about 14\,700 measured samples, each taken as isotropic and used at temperatures where its data pass our checks. If these data are right, without a magnetic field no such device made of them can turn more than 23.3 percent of the heat into work between 300 and 800~K, where Carnot allows 62.5 percent, or more than 13.1 percent of the heat of an exhaust stream of constant heat capacity that cools from 800 to 300~K, whose exergy is 41 percent. Better design can only approach these limits; to pass them takes better materials.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/XQBHB.ZZDQV}{mathpreprints.org/XQBHB.ZZDQV} and \href{https://github.com/david44hello/paper_thermoelectric-materials-exact-efficiency-limit/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-24, 04:00 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25587461}{doi:10.5281/zenodo.25587461} (latest \href{https://doi.org/10.5281/zenodo.25587460}{25587460}) \textperiodcentered{} \href{https://github.com/david44hello/paper_thermoelectric-materials-exact-efficiency-limit/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+\setcounter{footnote}{2}
+
+\section{Introduction}\label{sec:intro}
+
+A thermoelectric generator is a heat engine without moving parts, and a Peltier cooler is a refrigerator without a working fluid. Carnot's limit holds for both, but it is of little use to those who build them, because the losses of heat conduction and electrical resistance are set by the materials and cannot be made small by running slowly. What is the best that a device made of a \emph{given} list of materials can do?
+
+For one leg, or for a cascade of stages in which temperature and potential depend on one coordinate, the answer is classical, and the theory of a single couple goes back to Altenkirch~\cite{Altenkirch1909}. At temperature $T$ a material with figure of merit $z$ turns at most the fraction
+\begin{equation}\label{eq:reduced}
+\frac{\sqrt{1+zT}-1}{\sqrt{1+zT}+1}
+\end{equation}
+of the local Carnot power into electric power, and a cascade of many small stages adds these fractions up to the efficiency
+\begin{equation}\label{eq:classical}
+\eta_\infty=1-\exp\Bigl(-\int_{\Tc}^{\Th}\frac{\sqrt{1+zT}-1}{\sqrt{1+zT}+1}\,\frac{\dd T}{T}\Bigr).
+\end{equation}
+Upper bounds for steady couples were derived by Boerdijk~\cite{Boerdijk1959}, for bars of arbitrary shape that may, under certain restrictions, be inhomogeneous and anisotropic, and that are described by a single place coordinate; cascades were treated by Sherman, Heikes and Ure~\cite{Sherman1960} and by Clingman~\cite{Clingman1961}, and the theory was put into its present form by Snyder and Ursell~\cite{SnyderUrsell2003}.
+
+Real devices do not have one coordinate. In composites and shaped legs the current circulates, isotherms and equipotentials do not coincide, and heat leaks through the sides. For composites a bound is known when the temperature difference is small~\cite{BergmanLevy1991}: the effective figure of merit does not exceed the largest one of the constituents. For large differences it has been shown that the efficiency of a composite can exceed that of each constituent~\cite{Yang2013}. Heating in pulses has been found to raise the efficiency at a given mean heat flux~\cite{YanMalen2013}. In a magnetic field, and in crystals, the coefficients need not be symmetric, and the efficiency then depends on two parameters instead of one~\cite{HarmanHonig1963,Benenti2011}. How far such routes can lead for given materials is the question of this paper.
+
+The answer is a sharper form of the second law. Consider a device that takes in the heat $\delta Q$ through surfaces of temperature $T$, in a steady state or over a period. Clausius's inequality is $\sum\delta Q/T\le0$. We show that
+\begin{equation}\label{eq:law}
+\sum w(T)\,\delta Q\le0,\qquad w(T)=\exp\Bigl(-\int^{T}r(s)\,\frac{\dd s}{s}\Bigr),
+\end{equation}
+for every bounded measurable function $r$ with values between two numbers $a(T)\le1\le b(T)$ that are properties of the list of materials. For isotropic materials without a magnetic field, for which we always assume Kelvin's relation between the Peltier and the Seebeck coefficient, $a$ is the fraction \eqref{eq:reduced}, and $b=1/a$, with the figure of merit of the best couple,
+\begin{equation}\label{eq:pair}
+z=\max_{m,n}\frac{(S_m-S_n)^2}{\bigl(\sqrt{\rho_m\kappa_m}+\sqrt{\rho_n\kappa_n}\bigr)^2},
+\end{equation}
+where $S$, $\rho$ and $\kappa$ are the Seebeck coefficient, the resistivity and the thermal conductivity of the materials $m$ and $n$ on the list at the temperature $T$. This is the figure of merit that is used for a couple of two legs~\cite{Ioffe1957}. Here it limits every device that can be built from the whole list. The choice $r=1$ gives $w=1/T$ up to a constant factor and returns Clausius's inequality; other choices give new restrictions. Together they are complete under the assumptions of Section~\ref{sec:converse}: the list is finite, its properties are Lipschitz functions of the temperature, the second law holds in a strict form, the contacts are ideal, and the materials can pump heat at all temperatures in question. Then everything that these inequalities allow can be approached.
+
+\paragraph{The idea.} Let $\JJ$ be the electric current, $\EE$ the electric field, $\qq$ the heat flux and $\gv=-\nabla T$. A small volume gives out the electric power $-\JJ\cdot\EE$, and a perfect engine would draw the power $\qq\cdot\gv/T$ from the same flow of heat. Suppose that the materials can turn at most the share $a(T)$ of the second into the first, so that $\JJ\cdot\EE+a\,\qq\cdot\gv/T\ge0$ everywhere. We may even add a term $\lambda(T)\,\JJ\cdot\gv$ before we ask for this, because no net current flows from hot to cold and such a term sums to zero over the device. It amounts to a common shift of all Seebeck coefficients, which does not change the voltage around any closed circuit. This freedom is what turns the best material into the best \emph{couple}. Now choose $w(T)$ with $w'=-aw/T$. The added term sums to zero. Without it, $w$ times the left side is the divergence of $w\,\qq$ in a steady state, by the conservation of energy. So the heat that leaves the device, counted with the weight $w$, is at least the heat that enters it, counted in the same way. For two reservoirs this is $w(\Tc)\,Q_{\mathrm c}\ge w(\Th)\,Q_{\mathrm h}$, which is the limit \eqref{eq:classical} with the figure of merit of the best couple. When heat is pumped, the same argument holds with $b(T)$, the least electric power that pumping needs in units of the Carnot power.
+
+\needspace{6\baselineskip}
+\paragraph{Results.}
+\begin{itemize}[leftmargin=*]
+\item Theorem~\ref{thm:law}: the law \eqref{eq:law} for every device in the sense of Section~\ref{sec:setting}, in three dimensions, steady or periodic, with any arrangement of the materials, in a magnetic field or not.
+\item Theorem~\ref{thm:converse}: the converse, for finite lists whose properties are Lipschitz functions of the temperature, with the second law in the strict form \eqref{eq:strict}, that can pump heat at all temperatures in question. For isotropic materials without a field the strict form holds by itself, and the last condition is $z\ne0$. Every exchange of heat with finitely many reservoirs that satisfies all these inequalities strictly is reached exactly by a steady cascade of finitely many stages and a resistor at the coldest reservoir. For isotropic materials without a field the stages are ordinary thermocouples with straight legs. For crystals and in a magnetic field the proof needs an idealization, a separate contact at every place of the surface.
+\item Corollaries~\ref{cor:gen} to~\ref{cor:stream}: the limits for generators, coolers, coolers driven by heat, and the work from a cooling stream. Corollary~\ref{cor:sharp}: with ideal contacts, in the sense just described, these limits are exact: devices come as close to them as one likes.
+\item Lemmas~\ref{lem:zT} to~\ref{lem:nernst}: the numbers $a$ and $b$. They have a closed form for isotropic materials. For crystals, and for the Seebeck and the Nernst effect together in planar devices perpendicular to the field, one number $\sigma$ remains to be optimized. If Onsager's relations hold, $b$ in one field is the reciprocal of $a$ in the opposite field.
+\item Section~\ref{sec:materials}: the limits in numbers, for the measured samples of a public database, each taken as isotropic. Section~\ref{sec:simulations}: numerical tests, among them a computer search for devices that break the law.
+\item Equation~\eqref{eq:loss}: an exact formula for the distance of a given device from the limit, as a sum of local losses.
+\end{itemize}
+
+Some limits of these statements should be clear from the start. The transport must be local, so ballistic devices are outside. Everything that carries current across a difference of temperature counts as a material of the device, also a poor contact. No charge may be stored, the stored energy must depend on temperature alone, and no work other than electric work may be done inside. So cycles that charge a battery, magnetize a solid or expand a gas in step with the temperature are outside; Section~\ref{sec:scope} shows that such a cycle can indeed exceed the bound. And the efficiency \eqref{eq:classical} is a limit for many stages with a load of their own; a single couple usually stays below it.
+
+\section{Setting}\label{sec:setting}
+
+The device is a bounded domain $\Omega\subset\R^3$ with Lipschitz boundary. In it, $T>0$ is the temperature, $\JJ$ the current density, $\EE$ the electromotive field (minus the gradient of the electrochemical potential, plus the induced field if there is one), $\qq$ the heat flux, and $\gv=-\nabla T$. We use two laws.
+
+\emph{Energy.} No charge is stored, and none is carried by moving bodies, so $\dv\JJ=0$ at each instant. In particular no capacitor joins hot and cold parts (Appendix~\ref{app:extensions} shows what changes if one does). The stored energy per volume $h(\xx,T)$ depends on place and temperature only, and electric work is the only work that is done inside. So no gas expands, and fields do work on the materials through the currents alone, not through a magnetization or a polarization. Then
+\begin{equation}\label{eq:energy}
+\partial_t h(\xx,T)+\dv\qq=\JJ\cdot\EE .
+\end{equation}
+
+\emph{Transport.} At each place and temperature
+\begin{equation}\label{eq:transport}
+\EE=\rho\JJ-S\gv,\qquad \qq=\Pi\JJ+\kappa\gv ,
+\end{equation}
+with real $3\times3$ matrices $\rho,S,\Pi,\kappa$ that may depend on $\xx$, $T$, the magnetic field and time. The symmetric parts $\rho\sym$ and $\kappa\sym$ are positive definite. The second law requires that the entropy production is not negative,
+\begin{equation}\label{eq:secondlaw}
+\JJ\cdot\EE+\frac{\qq\cdot\gv}{T}\ge0\qquad\text{for all }\JJ,\gv\in\R^3 .
+\end{equation}
+The law itself does not need Onsager's relations. But wherever we speak of materials \emph{without a magnetic field} we assume them: $\rho$ and $\kappa$ are symmetric and $\Pi=TS^{\mathsf T}$, which for isotropic materials is Kelvin's relation $\Pi=TS$. In a field we use them only where we say so. A magnetized material counts as a material in a field. Table~\ref{tab:assumptions} lists all assumptions of the law, and for each of them a device that breaks it.
+
+\begin{table}[ht]
+\centering\small
+\caption{What is assumed, and what is outside.}\label{tab:assumptions}
+\begin{tabular}{p{0.46\textwidth}p{0.46\textwidth}}
+\toprule
+Assumption & A device that breaks it \\
+\midrule
+Transport is local, with one temperature at each place & Ballistic layers, gaps crossed by electrons, photovoltaic cells lit by a hot body \\
+The stored energy depends on temperature alone, and only electric work is done & A battery that is charged cold and discharged hot; pyroelectric and magnetocaloric cycles; a gas that expands \\
+No charge is stored between, or carried between, places of different temperature & A capacitor whose plates change their temperature in step with the current; a flowing electrolyte \\
+Everything that carries current across a difference of temperature is on the list & A poor contact that nobody counted (Appendix~\ref{app:interfaces}) \\
+At each instant all terminals of one circuit have the same temperature & A rod that carries current from hot to cold, without its return wire \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Interfaces.} Where two bodies touch, $T$ and the normal components of $\JJ$ and $\qq$ are continuous. A real contact at which the temperature jumps while a current crosses is a thin layer with transport coefficients of its own. It counts as one of the materials of the device (Appendix~\ref{app:interfaces}), and so does every metal lead, solder or film that spans a difference of temperature. This matters: a second material makes a couple, and a contact can be that second material.
+
+The electric power that a unit volume gives out is $p=-\JJ\cdot\EE$, and $c=\qq\cdot\gv/T$ is the power that a Carnot engine would draw from the same heat flux and temperature gradient. In these terms \eqref{eq:secondlaw} says $p\le c$.
+
+\emph{Work.} The net work $W$ is the integral of $-\JJ\cdot\EE$ over the device and over a period. If $\EE$ is a gradient, this is the sum of potential times current over all terminals. If fields are induced, it is the electric and magnetic work given out through all ports, minus what is supplied; the energy of the field returns to its value after a period. We draw the boundary of the device so that all conductors that carry current across a temperature difference lie inside. Precisely: the parts of the surface that carry current are grouped into circuits, and at each instant all terminals of one circuit have the same uniform temperature and their currents add up to zero. Different circuits may be cut at different temperatures, and these may change with time. Without this condition a rod that carries current from hot to cold would count as a device, and its return wire would be forgotten. This has a consequence that we shall need: for every bounded measurable function $\lambda$ of the temperature,
+\begin{equation}\label{eq:null}
+\int_\Omega\lambda(T)\,\JJ\cdot\gv\dd V=0 .
+\end{equation}
+Indeed, if $\Lambda'=\lambda$, then $\lambda(T)\,\JJ\cdot\gv=-\dv(\Lambda(T)\JJ)$, and the surface integral of $\Lambda(T)\,\JJ\cdot\nn$ vanishes circuit by circuit. In words: no net current flows from hot to cold. (Contacts at which the temperature jumps are treated in Appendix~\ref{app:interfaces}.)
+
+\emph{Heat.} Heat is exchanged through the surface. For a set $A$ of temperatures let $\mu(A)$ be the heat taken in through those parts of the surface, at those times, at which the surface temperature lies in $A$, counted negative if heat leaves. By \eqref{eq:energy} the net work of a steady state or of a period is $W=\mu((0,\infty))$.
+
+\section{What the materials can do at one temperature}\label{sec:local}
+
+The materials form a list; each entry $m$ stands for one set of matrices $\rho,S,\Pi,\kappa$ at the temperature $T$, for one orientation and one magnetic field. All temperatures lie in a compact interval $I\subset(0,\infty)$. We assume that the list is not empty, that it is finite, or compact, and that the matrices depend continuously on $m$ and $T$ together. For $r\ge0$ and an entry $m$ consider the quadratic form
+\begin{equation}\label{eq:form}
+M_r(\JJ,\gv)=r\,\frac{\qq\cdot\gv}{T}+\JJ\cdot\EE
+=\JJ\cdot\rho\sym\JJ+\JJ\cdot\Bigl(\frac rT\Pi^{\mathsf T}-S\Bigr)\gv+\frac rT\,\gv\cdot\kappa\sym\gv = r\,c-p .
+\end{equation}
+By \eqref{eq:null} a multiple of $\JJ\cdot\gv$ that depends on temperature alone adds nothing for the whole device. Terms of this kind, whose integral is known beforehand, are the basis of the translation method in the theory of composites~\cite{Milton2002}. So we call $r$ \emph{admissible} at the temperature $T$ if there is one number $\lambda$ with
+\begin{equation}\label{eq:admissible}
+M_r(\JJ,\gv)+\lambda\,\JJ\cdot\gv\ge0\qquad\text{for all }\JJ,\gv\text{ and all entries of the list.}
+\end{equation}
+
+\begin{lemma}\label{lem:interval}
+The admissible $r$ form a closed interval with left end $a(T)$ and right end $b(T)$, $0\le a\le1\le b\le\infty$ (if $b=\infty$, the interval is $[a,\infty)$). The functions $a$ and $b$ are measurable. For every bounded measurable function $r$ of the temperature with $a\le r\le b$, the number $\lambda$ in \eqref{eq:admissible} can be chosen as a bounded measurable function of the temperature.
+\end{lemma}
+\begin{proof}
+(1) For fixed $m,\JJ,\gv$ the left side of \eqref{eq:admissible} is affine in $(r,\lambda)$, so the pairs $(r,\lambda)$ with \eqref{eq:admissible} form a closed convex set. (2) Its projection to the $r$ axis is convex. (3) It is closed, because for bounded $r$ the numbers $\lambda$ are bounded: the mixed matrix in \eqref{eq:admissible} is controlled by $\rho\sym$ and $\kappa\sym$. (4) It contains $1$, with $\lambda=0$, by \eqref{eq:secondlaw}. (5) Let $f(T,r,\lambda)$ be the minimum of the left side of \eqref{eq:admissible} over the list and over $|\JJ|^2+|\gv|^2=1$. It is continuous, because the list is compact and the matrices are continuous. If $r$ is bounded, the admissible $\lambda$ lie in a fixed interval $[-C,C]$ by step (3). Let $\lambda(T)$ be the smallest one that belongs to $r(T)$. For every number $\ell$ the set of all $T$ with $\lambda(T)\le\ell$ is the set on which $\max\{f(T,r(T),\lambda):-C\le\lambda\le\ell\}\ge0$ (for $\ell<-C$ it is empty). This maximum is a continuous function of $T$ and $r$, so the set is measurable. (6) For the same reason, with $\ell=C$, the set of all $(T,r)$ with $r\le k$ and $r$ admissible at $T$ is compact for every number $k$. So $a$ is lower semicontinuous and $\min(b,k)$ is upper semicontinuous, and both are measurable.
+\end{proof}
+
+\begin{lemma}[No magnetic field]\label{lem:zT}
+Let $\rho$ and $\kappa$ be symmetric and $\Pi=TS^{\mathsf T}$ for all entries. Put
+\begin{equation}\label{eq:zT}
+zT=\min_{\sigma\in\R}\max_{m}\;T\,\lambda_{\max}\bigl(\kappa^{-1/2}(S-\sigma I)^{\mathsf T}\rho^{-1}(S-\sigma I)\,\kappa^{-1/2}\bigr).
+\end{equation}
+The minimum is attained, because the list is compact and the function grows without bound with $|\sigma|$. Then $a=(\sqrt{1+zT}-1)/(\sqrt{1+zT}+1)$ and $b=1/a$ (with $1/0=\infty$). If all entries are isotropic, $z$ is the figure of merit \eqref{eq:pair} of the best couple.
+\end{lemma}
+\begin{proof}
+(1) The mixed term of \eqref{eq:form} is $(r-1)\JJ\cdot S\gv$. For $r\ne1$ write $\lambda=(1-r)\sigma$; then \eqref{eq:admissible} is \eqref{eq:secondlaw} with $r$ in front of the second term and $S-\sigma I$ in the place of $S$. (2) Minimizing over $\JJ$, the condition is $\frac{(r-1)^2}{4}(S-\sigma I)^{\mathsf T}\rho^{-1}(S-\sigma I)\le\frac rT\kappa$ for all entries. (3) A number $\sigma$ with this property exists if and only if $(r-1)^2zT\le4r$. (4) For $zT=0$ every $r\ge0$ is admissible. Otherwise the two roots of $(r-1)^2zT=4r$ have the product $1$, and the smaller one is the number stated. (5) For isotropic entries, $z\le t^2$ holds if and only if the intervals $[S_m-t\sqrt{\rho_m\kappa_m},\,S_m+t\sqrt{\rho_m\kappa_m}]$ have a common point $\sigma$. (6) Compact intervals on a line have a common point if and only if every two of them meet, that is, $|S_m-S_n|\le t(\sqrt{\rho_m\kappa_m}+\sqrt{\rho_n\kappa_n})$ for all $m,n$. This is \eqref{eq:pair}.
+\end{proof}
+
+A single isotropic material has $z=0$. In it the thermoelectric field $S(T)\nabla T$ is a gradient, which drives no current around a closed circuit. So alone it can neither generate nor cool, whatever the shape. A single crystal can. If $\rho$ and $\kappa$ are isotropic and $S$ is symmetric with the principal values $S_1\ge S_2\ge S_3$, \eqref{eq:zT} gives $z=(S_1-S_3)^2/(4\rho\kappa)$, with $\sigma=(S_1+S_3)/2$; this is the figure of merit of a transverse device cut at the best angle~\cite{Goldsmid2011}. If the list contains the mirror image of each material, with $S$ replaced by $-S$, or in the limit of an ideal partner, with $S=0$ and $\rho\kappa\to0$, then $z$ is the largest figure of merit $S^2/(\rho\kappa)$ of a single material. In general it is smaller.
+
+\begin{lemma}[Reversal of the field]\label{lem:reversal}
+Let the Onsager--Casimir relations hold for all entries: $\rho(-\BB)=\rho(\BB)^{\mathsf T}$, $\kappa(-\BB)=\kappa(\BB)^{\mathsf T}$, $\Pi(\BB)=T\,S(-\BB)^{\mathsf T}$. Then $b(\BB)=1/a(-\BB)$ for the list in the field $\BB$ and the same list in the field $-\BB$.
+\end{lemma}
+\begin{proof}
+For $r>0$ insert $(\JJ,-r\gv)$ into the form of the reversed field with the ratio $1/r$. The terms with $\rho\sym$ and $\kappa\sym$ do not change, and the mixed term is $\JJ\cdot(rS(-\BB)-S(\BB))\gv$, as in $M_r$ for the field $\BB$. So $M_r+\lambda\,\JJ\cdot\gv\ge0$ at $\BB$ if and only if $M_{1/r}-(\lambda/r)\,\JJ\cdot\gv\ge0$ at $-\BB$. The intervals of Lemma~\ref{lem:interval} are closed, so this includes the case $a(-\BB)=0$, $b(\BB)=\infty$.
+\end{proof}
+
+So a list of materials cools in the field $\BB$ as well as it generates in the field $-\BB$. For one element in linear response this is contained in the formulas of Benenti, Saito and Casati~\cite{Benenti2011}.
+
+\begin{lemma}[Seebeck and Nernst effect together, planar devices]\label{lem:nernst}
+Let the field $\BB$ point along the third axis, let heat and current flow only in the plane perpendicular to it, and let the entries be isotropic in this plane. There $S(\BB)=S\,I+N\,\epsilon$ with the Seebeck coefficient $S$, the Nernst thermopower $N$ and the rotation $\epsilon$ by a right angle, and $\Pi=TS(\BB)$. Let $\rho$ be the diagonal element of the resistivity at uniform temperature, and $\kappa$ that of the thermal conductivity without current. For $\sigma\in\R$ put $x=(S-\sigma)^2T/(\rho\kappa)$ and $y=N^2T/(\rho\kappa)$. The second law requires $y\le1$. A ratio $r$ is admissible if and only if there is a $\sigma$ with
+\begin{equation}\label{eq:nernstcond}
+(r-1)^2x+(r+1)^2y\le4r\qquad\text{for all entries.}
+\end{equation}
+For one entry with given $x+y>0$ the smallest and the largest $r$ with \eqref{eq:nernstcond} are
+\begin{equation}\label{eq:nernst}
+\frac{\sqrt{1+x}-\sqrt{1-y}}{\sqrt{1+x}+\sqrt{1-y}}\qquad\text{and its reciprocal.}
+\end{equation}
+\end{lemma}
+\begin{proof}
+(1) The Hall and Righi--Leduc parts drop out of $\rho\sym$ and $\kappa\sym$. (2) With $\lambda=(1-r)\sigma$ the mixed matrix is $(r-1)(S-\sigma)I-(r+1)N\epsilon$, a rotation times the length
+\[
+\sqrt{(r-1)^2(S-\sigma)^2+(r+1)^2N^2}\,.
+\]
+(3) This gives \eqref{eq:nernstcond}. For $r=1$ the choice $\lambda=0$ is the best one, and the condition is $y\le1$. (4) The roots of $(x+y)(r^2+1)-2(2+x-y)r=0$ are the numbers in \eqref{eq:nernst}.
+\end{proof}
+A single material in a field has $x=0$ for the best $\sigma$, and \eqref{eq:nernst} is the known limit of a Nernst generator~\cite{HarmanHonig1962}. Together with its mirror image ($S,N\to-S,-N$) it has $\sigma=0$, and both effects count.
+
+\section{The law}\label{sec:law}
+
+\begin{theorem}\label{thm:law}
+Let the device be made of the materials on the list, and let $r$ be a bounded measurable function with $a(T)\le r(T)\le b(T)$ at every temperature that occurs in it. Put
+\[
+w_r(T)=\exp\Bigl(-\int_{\Tz}^{T}r(s)\frac{\dd s}{s}\Bigr)
+\]
+with any fixed $\Tz\in I$. Then every steady state and every periodic state satisfies
+\begin{equation}\label{eq:main}
+\int w_r(T)\,\dd\mu(T)\le0 .
+\end{equation}
+More precisely, with a number $\lambda(T)$ from \eqref{eq:admissible} for $r(T)$, chosen measurable and bounded as in Lemma~\ref{lem:interval},
+\begin{equation}\label{eq:loss}
+\int w_r(T)\,\dd\mu(T)=-\int\!\!\int_\Omega w_r(T)\,\bigl[M_r(\JJ,\gv)+\lambda(T)\,\JJ\cdot\gv\bigr]\dd V\dd t .
+\end{equation}
+\end{theorem}
+\begin{proof}
+We write the proof for fields that are smooth inside each material, with $T$ and the normal components of $\qq$ and $\JJ$ continuous across the interfaces; weak solutions and interfaces with contact resistance are treated in Appendix~\ref{app:weak}.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item The function $w=w_r$ is positive, does not increase, is Lipschitz on every compact set of temperatures $T>0$, and $w'=-rw/T$ almost everywhere.
+\item Hence $\dv(w(T)\qq)=w\dv\qq+w'\,\nabla T\cdot\qq=w\,\bigl(\dv\qq+r\,\qq\cdot\gv/T\bigr)$.
+\item Let $H(\xx,T)=\int_{\Tz}^{T}w(s)\,\partial_sh(\xx,s)\dd s$. Then $w\,\partial_th=\partial_tH$.
+\item With \eqref{eq:energy}: $\partial_tH+\dv(w\qq)=w\,\bigl(\JJ\cdot\EE+r\,\qq\cdot\gv/T\bigr)=w\,M_r(\JJ,\gv)$.
+\item Integrate (4) over $\Omega$ and over a period. The term with $H$ vanishes, the interfaces do not contribute, and the heat taken in is $-\qq\cdot\nn$ per area. So $-\int w\dd\mu=\int\!\!\int_\Omega w\,M_r\dd V\dd t$.
+\item By \eqref{eq:null}, with $w\lambda$ in the place of $\lambda$, the integral of $w\,\lambda\,\JJ\cdot\gv$ vanishes at each time. Adding it gives \eqref{eq:loss}.
+\item The bracket in \eqref{eq:loss} is not negative by \eqref{eq:admissible}. This is \eqref{eq:main}.\qedhere
+\end{enumerate}
+\end{proof}
+
+The condition \eqref{eq:null} on the terminals is used only for the term with $\lambda$. Where $\lambda=0$ is allowed in \eqref{eq:admissible}, the law holds without it, for example for isotropic materials without a field if the list contains the mirror image of each material. The proof does not use that $\EE$ is a gradient. Circulating currents, several circuits and induced fields are therefore included. Thermal switches, moving parts that slide, touch and separate, circulating liquids that carry no charge, friction, and radiation between inner surfaces do not help either, in the precise sense of Proposition~\ref{prop:ext}. The temperature inside the device may lie above that of the hottest reservoir or below that of the coldest; only the temperature of the surface counts. Equation \eqref{eq:loss} says more than the inequality: it gives the distance of a real device from the limit as a sum of local losses, each of which can be located. For the two isotropic materials of the best couple and $r=a$ the bracket is $\rho\,|\JJ-\ell\gv|^2$ with a number $\ell(T)$ of the material (Proposition~\ref{prop:rate}): the loss measures how far the current density is from its best ratio to the temperature gradient.
+
+\section{Exact limits}\label{sec:limits}
+
+\begin{corollary}[Generator]\label{cor:gen}
+Let $\Tc\le\Th$. Let heat enter only where the surface is at most at $\Th$ and leave only where it is at least at $\Tc$. If $Q$ is all the heat that enters, the work is at most
+\[
+W\le\Bigl[1-\exp\Bigl(-\int_{\Tc}^{\Th}a(T)\frac{\dd T}T\Bigr)\Bigr]Q .
+\]
+\end{corollary}
+\begin{proof}
+Take $r=a$ and $\Tz=\Tc$. Heat that leaves has a weight of at most $1$, heat that enters has a weight of at least $w(\Th)$. So $Q-W\ge w(\Th)Q$.
+\end{proof}
+
+\begin{corollary}[Refrigerator and heat pump]\label{cor:cool}
+Let $\Tc\le\Th$ and let $b$ be bounded on $[\Tc,\Th]$. If $Q$ is all the heat that enters, and it enters only at temperatures of at most $\Tc$, and heat leaves only at temperatures of at least $\Th$, the work supplied is at least
+\[
+Q\,\Bigl[\exp\Bigl(\int_{\Tc}^{\Th}b(T)\frac{\dd T}T\Bigr)-1\Bigr].
+\]
+In terms of the heat $Q'$ that is given off, it is at least $Q'\,\bigl[1-\exp(-\int_{\Tc}^{\Th}b\dd T/T)\bigr]$.
+\end{corollary}
+\begin{proof}
+Take $r=b$ on $[\Tc,\Th]$ and $r=1$ elsewhere, and $\Tz=\Tc$. Now the weight of $Q$ is at least $1$ and the weight of the heat that leaves is at most $w(\Th)$.
+\end{proof}
+
+\begin{corollary}[Cooling with heat alone]\label{cor:heatcool}
+A device without net work takes $Q_{\mathrm h}>0$ from a reservoir at $\Th$ and $Q_{\mathrm c}$ from one at $\Tc$, and gives all of it to the surroundings at $\Tz$, $\Tc<\Tz<\Th$. Then
+\[
+\frac{Q_{\mathrm c}}{Q_{\mathrm h}}\le\frac{1-\exp\bigl(-\int_{\Tz}^{\Th}a\dd T/T\bigr)}{\exp\bigl(\int_{\Tc}^{\Tz}b\dd T/T\bigr)-1}.
+\]
+If the integral of $b/T$ is infinite, the right side is read as zero.
+\end{corollary}
+\begin{proof}
+Take $r=a$ above $\Tz$ and $r=\min(b,k)$ below, with a number $k\ge1$. Then $w(\Th)Q_{\mathrm h}+w(\Tc)Q_{\mathrm c}\le w(\Tz)(Q_{\mathrm h}+Q_{\mathrm c})$ with $w(\Tz)=1$. Now let $k\to\infty$. If the integral of $b/T$ is infinite, no cooling is possible.
+\end{proof}
+
+\begin{corollary}[Work from a cooling stream]\label{cor:stream}
+A stream with heat capacity $C(T)$ per unit time cools from $\Th$ to the temperature $\Tz$ of the surroundings and gives its heat to a device through surfaces that are nowhere hotter than the stream at that place. Here $C(T)\ge0$ is integrable and $\Tz\le\Th$. The device receives no other heat, and gives off heat only at temperatures of at least $\Tz$. The power is at most
+\[
+\int_{\Tz}^{\Th}C(T)\Bigl[1-\exp\Bigl(-\int_{\Tz}^{T}a(s)\frac{\dd s}s\Bigr)\Bigr]\dd T .
+\]
+\end{corollary}
+\begin{proof}
+Take $r=a$. The heat $C(T)\dd T$ enters with a weight of at least $w(T)$, and heat leaves with a weight of at most $1$.
+\end{proof}
+For $a=1$ the bracket is $1-\Tz/T$ and the integral is the exergy of the stream. The corollary replaces it by the work that given materials can extract.
+
+Under the assumptions of Section~\ref{sec:converse} the bounds in all four corollaries are the best possible ones (Corollary~\ref{cor:sharp}).
+
+\paragraph{Composites.} The efficiency of a composite leg can exceed that of a leg of each constituent~\cite{Yang2013}. This is no contradiction. Across a large difference of temperature a uniform leg stays below the limit that belongs to its own figure of merit, because one current density does not suit all temperatures, and different constituents can be best at different temperatures. The law takes the best couple at each temperature, and no composite passes it.
+
+\paragraph{Pulsed heating.} In all corollaries the temperature is that of the surface at the moment when the heat enters. Pulses can raise the efficiency at a given mean heat flux because they make the surface hotter for a while, but never beyond the limit for the highest temperature that is reached.
+
+
+\section{Everything that the law allows can be reached}\label{sec:converse}
+
+Let the list be finite and let its matrices be Lipschitz functions of $T$ on a compact interval $I\subset(0,\infty)$. We assume the second law in its strict form: there is $c_0>0$ with
+\begin{equation}\label{eq:strict}
+M_1(\JJ,\gv)\ge c_0\bigl(|\JJ|^2+|\gv|^2\bigr)\qquad\text{for all entries, all }T\in I\text{ and all }\JJ,\gv\in\R^3 .
+\end{equation}
+We also assume that $b$ is bounded on $I$. Without a magnetic field this means that $z$ stays away from zero. Let $\mathcal R(T)$ be the set of all pairs $(r,\lambda)$, $r\ge0$, that satisfy \eqref{eq:admissible} at the temperature $T$; it is closed and convex.
+
+\begin{lemma}\label{lem:regular}
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item $a<1<b$, and $|\lambda|\le C(1+r)$ for all $(r,\lambda)\in\mathcal R(T)$. The functions $a$ and $b$ are Lipschitz on $I$.
+\item There is a constant $L$ such that, for all $T,T'\in I$ and $(r,\lambda)\in\mathcal R(T)$,
+\begin{equation}\label{eq:shift}
+(1-s)\,(r,\lambda)+s\,(1,0)\in\mathcal R(T')\qquad\text{if}\quad L|T-T'|/c_0\le s\le1 .
+\end{equation}
+\end{enumerate}
+If $b$ is not bounded, $a<1$, the Lipschitz property of $a$, and (ii) for all $(r,\lambda)$ with $r\le1$ remain true.
+\end{lemma}
+\begin{proof}
+(1) By \eqref{eq:strict}, all $(r,\lambda)$ near $(1,0)$ lie in $\mathcal R(T)$, so $a<1<b$. Insert $\JJ=\pm\gv$ with $|\gv|=1$ into \eqref{eq:admissible}: $|\lambda|\le\max_\pm M_r(\pm\gv,\gv)\le C(1+r)$. (2) Let $f(T,r,\lambda)$ be the minimum of the left side of \eqref{eq:admissible} over all entries and all $|\JJ|^2+|\gv|^2=1$. It is concave in $(r,\lambda)$, and it is Lipschitz in $T$ with a constant $L$ as long as $r$ and $\lambda$ are bounded by the numbers in (1). (3) If $(r,\lambda)\in\mathcal R(T)$, then $f\ge sc_0$ at $T$ and $(1-s)(r,\lambda)+s(1,0)$, by concavity and \eqref{eq:strict}. So $f\ge0$ at $T'$ and the same pair if $sc_0\ge L|T-T'|$. This is (ii). (4) With $r=a(T)$, (ii) gives $a(T')\le a(T)+L|T-T'|/c_0$. With $r=b(T)$ it gives $b(T')\ge b(T)-(b(T)-1)L|T-T'|/c_0$. This holds for $|T-T'|\le c_0/L$. Exchange $T$ and $T'$, and join small steps for larger distances, to complete (i). (5) If $b$ is not bounded, take $L$ in (2) for the pairs with $r\le1$ and the corresponding bound for $\lambda$. Then (3) with $r\le1$ and the part of (4) about $a$ hold without change.
+\end{proof}
+
+Besides pieces of the materials we use the ideal parts of every textbook: plates of uniform temperature, contacts of uniform potential on these plates that are insulated electrically from each other, sides that insulate thermally, and resistors. For crystals and in a magnetic field, heat and current also leave a piece of material through its sides, and the potential varies along its ends. There we use two more ideal parts, which we call \emph{side connections}: conductors of heat that join two places of the same temperature, and electrical contacts, each with a wire of its own and insulated electrically from the plates, at any place of the surface. In terms of the equations, a device with side connections is a state of \eqref{eq:energy} and \eqref{eq:transport} for which, for every set of temperatures, the current through the part of the surface that has these temperatures adds up to zero, and the heat through this part is counted by its net amount. This is all that the proof of Theorem~\ref{thm:law} uses, so the theorem holds for devices with all these parts.
+
+\begin{theorem}\label{thm:converse}
+Let the list satisfy the assumptions made above: it is finite, its matrices are Lipschitz functions of $T$ with \eqref{eq:strict}, and $b$ is bounded on $I$. Let $T_1<\dots<T_n$ be temperatures in $I$ and $Q_1,\dots,Q_n$ real numbers. Suppose that
+\begin{equation}\label{eq:strictlaw}
+\sum_{i=1}^nw_r(T_i)\,Q_i<0\qquad\text{for every measurable }r\text{ with }a\le r\le b .
+\end{equation}
+Then there is a steady device made of materials of the list that takes exactly the heat $Q_i$ from the reservoir at $T_i$, for every $i$, and gives out the work $\sum Q_i$. It is a cascade of finitely many stages, together with an ideal resistor at the temperature $T_1$. If the materials are isotropic and there is no magnetic field, each stage consists of straight legs with insulated sides between such plates and contacts, and no side connections are used. For crystals and in a magnetic field the stages use side connections, in general one at every place of the sides and of the ends of the blocks, each electrical one with a load or a supply of its own.
+\end{theorem}
+
+By Theorem~\ref{thm:law}, ``$\le0$'' in \eqref{eq:strictlaw} is necessary for every device, steady or periodic. The two sets differ only by their boundary: if \eqref{eq:strictlaw} holds with ``$\le$'', it holds with ``$<$'' after each $Q_i$ is lowered by an arbitrarily small $\varepsilon>0$. So periodic operation without stored charge, and the switching and the motion described in Proposition~\ref{prop:ext}, do not enlarge the closed set of heat exchanges that steady cascades reach.
+
+The proof has three parts: the largest work that a downward flow of heat can give (Lemma~\ref{lem:flow}), one thin stage (Lemma~\ref{lem:stage}), and the sum over the stages.
+
+\begin{lemma}\label{lem:flow}
+For $F\in\R$ and $T'<T$ in $I$ let
+\[
+\Phi_{T,T'}(F)=F\exp\Bigl(-\int_{T'}^{T}a\,\frac{\dd s}s\Bigr)\ \text{ if }F\ge0,\qquad \Phi_{T,T'}(F)=F\exp\Bigl(-\int_{T'}^{T}b\,\frac{\dd s}s\Bigr)\ \text{ if }F<0 .
+\]
+Put $G_n=Q_n$ and $G_i=\Phi_{T_{i+1},T_i}(G_{i+1})+Q_i$ for $i=n-1,\dots,1$. Then
+\[
+G_1=\max_{a\le r\le b}\ \sum_{i=1}^n\frac{w_r(T_i)}{w_r(T_1)}\,Q_i .
+\]
+\end{lemma}
+\begin{proof}
+(1) For a function $r$ put $G^r_n=Q_n$ and $G^r_i=G^r_{i+1}\exp(-\int_{T_i}^{T_{i+1}}r\dd s/s)+Q_i$. Then $G^r_1=\sum_iQ_iw_r(T_i)/w_r(T_1)$. (2) For $a\le r\le b$ and every $F$ we have $F\exp(-\int r\dd s/s)\le\Phi(F)$, and the left side increases with $F$. By induction $G^r_i\le G_i$ for all $i$. (3) Equality holds for the function $r$ that is $a$ on $(T_i,T_{i+1})$ if $G_{i+1}\ge0$, and $b$ if $G_{i+1}<0$.
+\end{proof}
+
+Here $G_i$ is the heat that flows on downward below the reservoir $i$ if between the reservoirs all the work is taken out that the law allows. A negative $G_i$ means that heat is pumped upward.
+
+\begin{lemma}[One stage]\label{lem:stage}
+There are constants $C$ and $\delta_0>0$ that depend only on the list and on $I$, with the following property. Let $T'=T-\delta$, $0<\delta\le\delta_0$, $T',T\in I$, and $F\ne0$. There is a steady device between a plate at $T$ and a plate at $T'$ that takes the heat $F$ from the plate at $T$ (it gives the heat $|F|$ to it if $F<0$) and gives to the plate at $T'$ a heat $F'$ with
+\begin{equation}\label{eq:stage}
+F'\le\Phi_{T,T'}(F)+C\delta^2|F|\qquad\text{and}\qquad |F'|\le(1+C\delta^2)|F| .
+\end{equation}
+At every temperature between $T'$ and $T$ the net heat and the net current through its surface are zero, and so is the net current through each plate.
+\end{lemma}
+\begin{proof}
+Let $F>0$, $a=a(T)$ and $(a,\lambda)\in\mathcal R(T)$, and write $N(\JJ,\gv)=M_a(\JJ,\gv)+\lambda\,\JJ\cdot\gv\ge0$ at the temperature $T$.
+
+\emph{Best local states.}
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item There are one or two states $(\JJ_i,\gv_i)\ne0$, each of a material $m_i$ of the list, with $N(\JJ_i,\gv_i)=0$ and $\sum_i\JJ_i\cdot\gv_i=0$. If $a=0$, then \eqref{eq:admissible} reads $\JJ\cdot\rho\JJ+\JJ\cdot(\lambda I-S)\gv\ge0$ for all $\JJ,\gv$. This forces $S=\lambda I$, and every state $(0,\gv)$ will do. Let $a>0$, and let $K$ be the compact set of all $(m,\JJ,\gv)$ with $|\JJ|^2+|\gv|^2=1$ and $N=0$. Suppose that $\JJ\cdot\gv>0$ on all of $K$, or that $K$ is empty. Then there are a neighbourhood $U$ of $K$ and $\eta>0$ with $\JJ\cdot\gv\ge\eta$ in $U$ and $N\ge\eta$ outside $U$. For small $\varepsilon>0$,
+\[
+M_{a-\varepsilon^2}+(\lambda+\varepsilon)\,\JJ\cdot\gv=N-\varepsilon^2c+\varepsilon\,\JJ\cdot\gv
+\]
+is positive in $U$ and outside $U$, so $(a-\varepsilon^2,\lambda+\varepsilon)\in\mathcal R(T)$, against the definition of $a$. In the same way $\JJ\cdot\gv<0$ on all of $K$ is impossible. So $K$ contains states with $\JJ\cdot\gv\ge0$ and with $\JJ\cdot\gv\le0$. Either one of them has $\JJ\cdot\gv=0$, or two of them can be scaled so that the sum vanishes.
+\item $\gv_i\ne0$, because $N(\JJ,0)=\JJ\cdot\rho\sym\JJ$. Put $\mathbf e_i=\gv_i/|\gv_i|$, $\mathbf j_i=\JJ_i/|\gv_i|$ and $A_i=|\gv_i|^2$, scaled so that $\sum A_i=1$. Then $N(\mathbf j_i,\mathbf e_i)=0$ and $\sum_iA_i\,\mathbf j_i\cdot\mathbf e_i=0$. From $N(\mathbf j_i,\mathbf e_i)=0$ and $\rho\sym>0$ also $|\mathbf j_i|\le C$.
+\item Let $c_i$ be the value of $c=\qq\cdot\gv/T$ in the state $(\mathbf j_i,\mathbf e_i)$. Since $M_1=N+(1-a)c-\lambda\,\JJ\cdot\gv$, the sum over the states with the weights $A_i$ and \eqref{eq:strict} give $(1-a)\sum_iA_ic_i\ge c_0$. So the states together carry heat from hot to cold.
+\end{enumerate}
+
+\emph{The blocks.} For each $i$ take a block $D_i\times(0,1)$ of the material $m_i$ with its axis along $\mathbf e_i$ and with a square cross-section $D_i$ of the area $A_i$. Let $z$ be the coordinate along the axis, $z=0$ at the plate with $T$ and $z=1$ at the plate with $T'$. The index $z$ denotes the component along $\mathbf e_i$ and the index $\parallel$ the two components along the plates. We drop the index $i$.
+\begin{enumerate}[label=(\arabic*),leftmargin=*,resume]
+\item We look for a solution in which temperature, current and heat flux depend on $z$ only: $T(z)=T-\delta y(z)$, $\gv=\delta y'\mathbf e$, $\JJ=\delta\,\mathbf k(z)$. We prescribe $k_z=j_z$ and $\EE_\parallel=\delta\,\boldsymbol\varepsilon$, both constant, where $\boldsymbol\varepsilon=(\rho\,\mathbf j-S\mathbf e)_\parallel$ is taken at the temperature $T$. Then $\dv\JJ=0$, and $\EE$ is a gradient, because $\EE_\parallel$ is constant and $E_z$ depends on $z$ only.
+\item The part of \eqref{eq:transport} along the plates gives $\mathbf k_\parallel=(\rho_{\parallel\parallel})^{-1}\bigl[\boldsymbol\varepsilon-\rho_{\parallel z}j_z+S_{\parallel z}\,y'\bigr]$ at the temperature $T(z)$. The matrix $\rho_{\parallel\parallel}$ has a positive definite symmetric part, so it is invertible. Hence $q_z=\delta\,(\alpha+\beta y')$ with functions $\alpha,\beta$ of the temperature that are Lipschitz.
+\item $\beta\ge c_0T$. For $\beta$ is $q_z$ in the state with $\gv=\mathbf e$, $J_z=0$ and $\EE_\parallel=0$. In it $\JJ\cdot\EE=0$, so $\beta/T=M_1\ge c_0$.
+\item With $\chi=q_z/\delta$ the energy law $q_z'=\JJ\cdot\EE$ becomes the system
+\[
+y'=\frac{\chi-\alpha(T-\delta y)}{\beta(T-\delta y)},\qquad \chi'=\delta\,\Gamma(T-\delta y,y'),\qquad y(0)=0,\ \chi(0)=\chi_0 ,
+\]
+where $\delta^2\Gamma=\JJ\cdot\EE$ is a polynomial in $y'$ of degree at most two with bounded coefficients. (Outside $I$ we continue the coefficients as constants.) For $\delta=0$ the choice $\chi_0^*=\alpha(T)+\beta(T)$ gives $y'=1$.
+\item Let $|\chi_0-\chi_0^*|\le1$. As long as $|\chi-\chi_0|\le1$, $y'$ and $\Gamma$ are bounded, so $|\chi-\chi_0|\le C\delta$, and for small $\delta$ this bound is never left. Hence the solution exists on $[0,1]$, depends continuously on $\chi_0$, and $y'(z)=1+(\chi_0-\chi_0^*)/\beta(T)+O(\delta)$. So $y(1)-1$ changes its sign for $\chi_0$ between $\chi_0^*-C\delta$ and $\chi_0^*+C\delta$, and by the intermediate value theorem there is a solution with $y(1)=1$. For it
+\begin{equation}\label{eq:near}
+|y'-1|\le C\delta,\qquad |\mathbf k-\mathbf j|\le C\delta .
+\end{equation}
+In particular $y'>0$, and the temperature stays between $T'$ and $T$.
+\item The fluxes $\JJ_\parallel$ and $\qq_\parallel$ are constant on every cross-section. A straight line in the direction of $\qq_\parallel$ enters and leaves the block at the same height, that is, at the same temperature, and what flows in at one end flows out at the other. So conductors of heat between such pairs of places close the flow of heat, and the net heat through the sides is zero at every temperature. In the same way, contacts at the two ends of each line in the direction of $\JJ_\parallel$, joined through a load or a source, close the current. At the ends $z=0$ and $z=1$ the heat passes into the plates. The current through each end has the constant density $\delta j_{z,i}$, and $\delta\sum_iA_i\,\mathbf j_i\cdot\mathbf e_i=0$, so what enters one block at a plate leaves the other one at the same plate. If $\boldsymbol\varepsilon_i=0$, the potential of an end is uniform, and one contact for each end is enough. Otherwise the potential varies along the end as $-\delta\,\boldsymbol\varepsilon_i\cdot\xx_\parallel$. Then every place of it has a contact of its own. The two blocks carry opposite currents through a plate, and the two ends are squares. A linear map takes the one square to the other. It joins parts that are the same share of the two areas, and through such parts equal and opposite currents flow. So each place of the one end is joined with its image on the other end, through a load or a source.
+\end{enumerate}
+
+\emph{The loss.}
+\begin{enumerate}[label=(\arabic*),leftmargin=*,resume]
+\item The heat taken from the plate at $T$ is $F_\delta=\sum_iA_iq_{z,i}(0)=\delta\bigl(T\sum_iA_ic_i+O(\delta)\bigr)\ge C^{-1}\delta$ by (3), for small $\delta$. If all cross-sections are multiplied by the same number, every $F>0$ is reached, and the ratio $F'/F$ does not change.
+\item Let $(\hat r,\hat\lambda)=(1-s)(a,\lambda)+s(1,0)$ with $s=L\delta/c_0$. By \eqref{eq:shift}, $(\hat r,\hat\lambda)\in\mathcal R(\vartheta)$ for all $\vartheta\in[T',T]$. We use the loss formula \eqref{eq:loss} for the stage with the constant functions $\hat r,\hat\lambda$ and $w(\vartheta)=(T'/\vartheta)^{\hat r}$. The heat $F_\delta$ enters at $T$ and $F'$ leaves at $T'$, so
+\[
+F'=(T'/T)^{\hat r}F_\delta+D,\qquad D=\sum_iA_i\int_0^1w\,\bigl[M_{\hat r}+\hat\lambda\,\JJ\cdot\gv\bigr]\dd z .
+\]
+\item In the bracket replace $\hat r,\hat\lambda$ and the temperature $T(z)$ by $a,\lambda$ and $T$. This changes it by at most $C\delta(|\JJ|^2+|\gv|^2)\le C\delta^3$. What is left is $N$ at the state $\delta\,(\mathbf j+\mathbf u,\mathbf e+\mathbf v)$ with $|\mathbf u|,|\mathbf v|\le C\delta$ by \eqref{eq:near}. A nonnegative quadratic form that vanishes at $(\mathbf j,\mathbf e)$ has there no mixed terms, so $N=\delta^2N(\mathbf u,\mathbf v)\le C\delta^4$. Hence $D\le C\delta^3\le C\delta^2F_\delta$.
+\item Since $\hat r\ge a(T)$ and $a$ is Lipschitz, $(T'/T)^{\hat r}\le(T'/T)^{a(T)}\le\exp\bigl(-\int_{T'}^{T}a\dd s/s\bigr)+C\delta^2$. This is the first part of \eqref{eq:stage} for $F>0$. The second part follows from $D\ge0$ and $(T'/T)^{\hat r}\le1$.
+\end{enumerate}
+
+\emph{Pumping.} Let $F<0$. The same steps hold with $b=b(T)$ and $(b,\lambda)\in\mathcal R(T)$. In (1) use $b+\varepsilon^2$. In (3) the sign of $1-b$ gives $\sum A_ic_i\le-c_0/(b-1)$, so $F_\delta\le-C^{-1}\delta$: heat flows upward. In (11) we have $\hat r=b-s(b-1)\le b$. Then $(T'/T)^{\hat r}F_\delta\le(T'/T)^{b}F_\delta$, because $F_\delta<0$, and the first part of \eqref{eq:stage} follows as before. For the second part note that $F'\ge(T'/T)^{\hat r}F_\delta\ge F_\delta$, and that $F'\le0$ for small $\delta$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:converse}]
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item Divide each interval $[T_i,T_{i+1}]$ into $k$ equal parts, with a plate at each point of division. Start at $T_n$ with the flow $F=Q_n$ and go down. If the flow at a plate is $F\ne0$, the next stage is that of Lemma~\ref{lem:stage} for this $F$; if $F=0$, there is no stage. At $T_i$ add the heat $Q_i$ of the reservoir to the flow that arrives. Let $\tilde G_i$ be the flow after this.
+\item By the second part of \eqref{eq:stage}, all flows are bounded by a constant that does not depend on $k$.
+\item The functions $\Phi_{T,T'}$ do not decrease, have the Lipschitz constant $1$, and satisfy $\Phi_{T',T''}\circ\Phi_{T,T'}=\Phi_{T,T''}$. So \eqref{eq:stage}, applied $k$ times on each interval, gives $\tilde G_i\le G_i+C/k$ for all $i$, with $G_i$ from Lemma~\ref{lem:flow}.
+\item By \eqref{eq:strictlaw} and Lemma~\ref{lem:flow}, $G_1<0$. Hence $\tilde G_1<0$ if $k$ is large.
+\item So the plate at $T_1$, which receives the last flow and the heat $Q_1$ of its reservoir, lacks the heat $-\tilde G_1>0$. A resistor at this plate that uses up the electric work $-\tilde G_1$ supplies it. Now all plates are in balance, and the device takes exactly $Q_i$ from the reservoir at $T_i$. By the conservation of energy its net work is $\sum Q_i$.
+\item Let the materials be isotropic without a field. Then $N(\JJ,\gv)=\rho\,|\JJ-\ell\gv|^2$ in step (1) of the lemma, with $\ell=\bigl((1-a)S-\lambda\bigr)/(2\rho)$ (for pumping with $b$ in the place of $a$), so $\mathbf j_i=\ell_i\mathbf e_i$ and $\boldsymbol\varepsilon=0$. It follows that $\JJ_\parallel=0$ and $\qq_\parallel=0$. The blocks are straight legs with insulated sides, their ends have a uniform potential, and two legs with $\ell_i$ of opposite sign form a couple.\qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{corollary}[The limits are exact]\label{cor:sharp}
+Let the list be finite, its matrices Lipschitz functions of $T$, and the second law strict in the sense of \eqref{eq:strict}. For Corollaries~\ref{cor:cool} and~\ref{cor:heatcool} let also $b$ be bounded between the temperatures at which heat is pumped. Then the bounds in Corollaries~\ref{cor:gen} to~\ref{cor:stream} are the best possible ones: steady devices made of the materials of the list, with the ideal parts named above and with side connections for crystals and in a magnetic field, come as close to each of them as one likes.
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{lem:flow}, condition \eqref{eq:strictlaw} means $G_1<0$. If the two temperatures of a corollary are equal, its bound is zero and there is nothing to prove. Let $\varepsilon>0$, and let $A=\int a\dd T/T$ and $B=\int b\dd T/T$ be taken over the interval named in each case.
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item \emph{Generator.} Let $Q_{\mathrm h}=1$ at $\Th$ and $Q_{\mathrm c}=-(e^{-A}+\varepsilon)$ at $\Tc$. Then $G_1=e^{-A}+Q_{\mathrm c}=-\varepsilon$, and the work is $1-e^{-A}-\varepsilon$.
+\item \emph{Refrigerator.} Let $Q_{\mathrm c}=1$ at $\Tc$ and $Q_{\mathrm h}=-(e^{B}+\varepsilon)$ at $\Th$. Then $G_1=-(e^B+\varepsilon)e^{-B}+1<0$, and the work supplied is $e^B-1+\varepsilon$. The same devices, with work and heat divided by $-Q_{\mathrm h}$, give the bound for heat pumps.
+\item \emph{Cooling with heat.} Let $A$ be taken over $[\Tz,\Th]$ and $B$ over $[\Tc,\Tz]$. If $A=0$, the bound is zero, and a conductor of heat between $\Th$ and $\Tz$ attains it with $Q_{\mathrm c}=0$. Let $A>0$ and $Q_{\mathrm c}>0$. The flow below $\Tz$ is $Q_{\mathrm h}e^{-A}-Q_{\mathrm h}-Q_{\mathrm c}<0$, so $G_1=e^{-B}\bigl(Q_{\mathrm h}e^{-A}-Q_{\mathrm h}-Q_{\mathrm c}\bigr)+Q_{\mathrm c}$. This is negative if and only if $Q_{\mathrm c}(e^B-1)<Q_{\mathrm h}(1-e^{-A})$.
+\item \emph{Stream.} Divide $[\Tz,\Th]$ by $\Tz<\vartheta_1<\dots<\vartheta_k=\Th$, $\vartheta_0=\Tz$. While the stream cools from $\vartheta_{j+1}$ to $\vartheta_j$, it gives its heat $C_j=\int_{\vartheta_j}^{\vartheta_{j+1}}C\dd T$ to a plate at $\vartheta_j$. No flow is negative. As in (1), every work below $\sum_jC_j\bigl[1-\exp(-\int_{\Tz}^{\vartheta_j}a\dd s/s)\bigr]$ is reached, and for finer divisions this sum tends to the bound.
+\end{enumerate}
+In (1) and (4) heat never flows upward, and in (3) it flows upward only below $\Tz$. Where all flows between the reservoirs are nonnegative, the numbers $G_i$ of Lemma~\ref{lem:flow} contain $a$ and not $b$, and the proof of Theorem~\ref{thm:converse} uses nothing but $G_1<0$ and stages with $F>0$. These stages use Lemma~\ref{lem:regular} only for $r\le1$. So no bound for $b$ is needed there.
+\end{proof}
+
+\paragraph{How many stages are needed.} By Lemma~\ref{lem:stage} the loss per stage is at most of the order $\delta^2F$, so $k$ stages come as close as $C/k$. For couples it is smaller.
+
+\begin{proposition}\label{prop:rate}
+Let the list satisfy the assumptions of Theorem~\ref{thm:converse}, let its entries be isotropic, without a magnetic field, and let the same two entries $m,n$ attain the maximum in \eqref{eq:pair} at all temperatures in $[\Tc,\Th]$, $\Tc<\Th$, with $S_m\ne S_n$. Then, for all sufficiently large $k$, a thermal cascade of $k$ couples of these materials, each across the temperature difference $(\Th-\Tc)/k$ and with a load or a supply of its own, reaches the efficiency of Corollary~\ref{cor:gen} up to $C/k^2$. The same holds for the least work of a cooler, and for equal steps of $\ln T$.
+\end{proposition}
+\begin{proof}
+(1) Here $\sigma=(S_m\sqrt{\rho_n\kappa_n}+S_n\sqrt{\rho_m\kappa_m})/(\sqrt{\rho_m\kappa_m}+\sqrt{\rho_n\kappa_n})$, and $a$ and $\lambda=(1-a)\sigma$ are Lipschitz functions of $T$. For both materials, at every temperature, $M_a+\lambda\,\JJ\cdot\gv=\rho\,|\JJ-\ell(T)\gv|^2$ with $\ell=(1-a)(S-\sigma)/(2\rho)$. (2) Use the couple of Lemma~\ref{lem:stage} and the loss formula \eqref{eq:loss} with $r=a(T)$ and $\lambda(T)$ themselves. By \eqref{eq:near}, $|\JJ-\ell(T(z))\gv|\le C\delta^2$, so $D\le C\delta^4\le C\delta^3F$. (3) The sum over the $k$ stages is at most $C\delta^2$, because $k\delta=\Th-\Tc$. With equal steps of $\ln T$ all $\delta$ are at most $C/k$, and the same follows. For the cooler take $b$ instead of $a$ and multiply all cross-sections by the factor, close to $1$, that restores the prescribed heat at $\Tc$.
+\end{proof}
+
+The proof uses only that the best states of Lemma~\ref{lem:stage} at the temperature $T$ and the numbers $a(T),\lambda(T)$ can be chosen as Lipschitz functions of $T$. So the rate $C/k^2$ holds for crystals and in a magnetic field too, wherever this is the case.
+
+\paragraph{Remarks.}
+(a) The device uses nothing but the list and the ideal parts named above. If the list contains only $p$-type materials ($S>0$), the best pair consists of two of them, and the two theorems together say that nothing better can be made.
+(b) If a material can be used only in a part of the range of temperatures, the list changes at finitely many temperatures. The proof holds on each part.
+(c) The side connections for crystals and in a magnetic field are more than a formality. In a transverse device the electric power leaves through the sides, where the temperature falls from $T$ to $T'$, and along a side or a plate the potential varies. The proof takes the power from each place of the surface separately, that is, through a contact and a wire of its own. We have not shown that finitely many contacts and insulated sides come as close to the limit. The question is a real one: for ballistic conductors in a magnetic field there are bounds that depend on the number of terminals~\cite{BrandnerSeifert2013}, and a classical Nernst engine with four terminals has a bound of its own~\cite{Stark2014}. For isotropic materials without a field the question does not arise.
+
+
+\section{The limits of the materials that have been measured}\label{sec:materials}
+
+What do these limits amount to today? We take as the list all bulk samples in the public database Starrydata2~\cite{Katsura2025} (snapshot of December 1, 2026~\cite{Starrydata202612}) for which $S$, $\rho$ and $\kappa$ have been measured at the same temperature. The database holds curves that were digitized from the figures of the original papers. For every temperature the best couple is found with \eqref{eq:pair} among all pairs of samples, whatever the signs of $S$, and the integrals of Section~\ref{sec:limits} are then evaluated.
+
+\paragraph{Which samples count.} The measured points of a curve are joined by straight lines. Where a curve has two values at one temperature, it jumps. A curve with fewer than three points is left out, gaps of more than 120~K are not bridged, and a curve that ends within 5~K of a temperature counts there with its last value. If a sample has several curves of one quantity, their mean counts where they agree within 10 percent. If there is no curve of the resistivity, it is the inverse of the conductivity, taken after the mean. Neither the order of two values at one temperature nor the order of mean and inversion changes a number of Table~\ref{tab:materials}. At each temperature a sample enters if four conditions hold. (i) $S$, $\rho$ and $\kappa$ are known at this temperature in the sense just described. (ii) The figure of merit that is printed in the paper agrees with $S^2T/(\rho\kappa)$ within 10 percent; samples without a printed value are left out. This also removes entries with wrong units. (iii) The entry of the database for the form of the sample contains none of the words film, sheet, layer, wire, nanotube, ribbon, device, 1D and 2D, and the entry for the kind of data does not say that they are calculated, computed, simulated, theoretical, taken from a reference, unknown or in need of a check. (iv) $\kappa$ exceeds $1.5\times10^{-8}\,(\mathrm{V/K})^2\,T/\rho$, which is about what the charge carriers alone transport when they are scattered by phonons and not degenerate. This leaves 14\,666 samples from 3211 papers. For 5426 of them at least one of the two entries in (iii) is missing; we keep them, and say below what they change. At other temperatures of its curves a sample does not count. So the list changes with the temperature. Theorem~\ref{thm:law} holds for such a list too, because its proof needs only bounded measurable functions $r$ and $\lambda$ that are admissible at each temperature.
+
+\paragraph{Records and trimmed values.} A single exceptional sample can set the limit, and exceptional values are the least certain ones. We therefore give two numbers. The first uses the whole list (``records''). For the second we take at every temperature the best couple, leave out all samples from its one or two papers, take the best couple of the rest, leave out its papers too, and use the best couple that then remains (``trimmed''). So at least three couples without a common paper reach the trimmed value at each temperature. The trimmed numbers show how much depends on a few papers. They are values computed on the grid described below, not bounds for the whole list.
+
+\paragraph{How the limits are computed.} The best couple is found at every whole kelvin. Outside the range of temperatures that is named we use $r=1$, which is always admissible, so the temperature inside the device may leave this range. Grids of 2, 5 and 10~K change the efficiencies and the work from the streams by no more than 0.0002, and the COP by no more than 0.006. The bounds that we quote for the records do not rest on a grid. By \eqref{eq:zT}, every number $\sigma$ gives $zT\le T\max_m(S_m-\sigma)^2/(\rho_m\kappa_m)$. We take one $\sigma$ on each interval of $1/16$~K and bound every sample there by its values at the ends of the interval and at its measured points in between. A sample is left out on an interval only if it fails the conditions all along it. On 117 of these pieces a published curve of $\rho$ or $\kappa$ falls to zero, so that the ends give no bound; there we use what conditions (ii) and (iv) say about $S^2T/(\rho\kappa)$ and $\rho\kappa$. Up to the rounding of floating-point numbers this gives at most 0.2322 for an engine between 300 and 800~K, 0.2358 between 294 and 800~K, and 0.1310 for a stream that enters at 800~K.
+
+\begin{table}[ht]
+\centering
+\caption{Limits for devices made of the measured materials, with the published values, each sample taken as isotropic and used only at temperatures at which conditions (i) to (iv) hold for it, and without a magnetic field. Efficiency for engines, coefficient of performance (COP) for coolers, work per heat for a stream of constant heat capacity that is cooled down to 300~K. The second column is the limit of perfect materials: Carnot's, or the exergy of the stream. All numbers are rounded to the nearest digit; where the text speaks of a bound, it is rounded up.}\label{tab:materials}
+\begin{tabular}{lccc}
+\toprule
+ & perfect materials & trimmed & records \\
+\midrule
+Engine, 300 to 500 K & 0.400 & 0.106 & 0.114 \\
+Engine, 300 to 800 K & 0.625 & 0.211 & 0.232 \\
+Engine, 300 to 1000 K & 0.700 & 0.255 & 0.282 \\
+Cooler, 300 to 250 K (COP) & 5.00 & 0.49 & 0.74 \\
+Cooler, 300 to 200 K (COP) & 2.00 & 0.061 & 0.149 \\
+Stream from 600 K & 0.307 & 0.081 & 0.087 \\
+Stream from 800 K & 0.412 & 0.120 & 0.131 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/material_limits.pdf}
+\caption{(a) Figure of merit of the best couple among the measured samples, \eqref{eq:pair}, from the whole list and from the list that is trimmed at each temperature as described in the text; dashed, the best single sample. (b) The limit of the efficiency of devices made of these materials within the assumptions of Table~\ref{tab:assumptions}, on the same terms as in Table~\ref{tab:materials}, between 300~K and the temperature on the axis. Dot: a segmented module with a measured efficiency of 13.3 percent between 294 and 800~K~\cite{Jiang2022}.}\label{fig:materials}
+\end{figure}
+
+Table~\ref{tab:materials} and Fig.~\ref{fig:materials} show the result. Between 300 and 800~K, and on the terms of the table, no device made of these materials can turn more than 23.3 percent of the heat into work. If the two best couples and their papers are removed at each temperature, the limit falls to 21.1 percent. This is 34 to 37 percent of what Carnot allows, whatever the shape of the device and however it is operated within the assumptions of Table~\ref{tab:assumptions}. In this range of temperatures the best modules that we know of reach 13.3 percent between 294 and 800~K~\cite{Jiang2022} and 13.5 percent at a difference of 500~K~\cite{Wen2025}; a module that works up to higher temperatures has reached 15.5 percent at a difference of 554~K~\cite{Jia2024}. Between 294 and 800~K our limit is below 23.6 percent. Better design with these materials, on these terms, can therefore raise the efficiency by a factor of less than 1.8; anything beyond needs better materials. From an exhaust stream that enters at 800~K at most 13.1 percent of its heat can be recovered as work, where the exergy is 41 percent; the trimmed list gives 12.0 percent. For cooling, the distance from Carnot's limit is larger still: a factor of seven between 300 and 250~K with the records, and of ten with the trimmed list.
+
+\paragraph{How firm the numbers are.} The law is exact, the list is not. The conditions (i) to (iv) can remove a good material as well as a bad measurement, and that a printed figure of merit agrees with $S$, $\rho$ and $\kappa$ shows only that the paper is consistent. The efficiency between 300 and 800~K changes by no more than 0.0011 when the tolerance in (ii) is 5 or 20 percent and when condition (iv) is dropped. Without the 5426 samples that lack an entry on form or kind the record value 0.2321 becomes 0.2317, and the trimmed value 0.211 becomes 0.207. The words in (iii) are taken literally. So 15 bulk samples that were cut with a wire are left out although they meet the other conditions, and four tubes and six samples whose form is given as a module are kept. Only the modules matter: without them the record value 0.2321 becomes 0.2313. If all figures of merit were 10 percent lower or higher, the record value 0.232 would become 0.220 or 0.243. An independent collection, digitized by other authors~\cite{Ryu2025}, gives 0.217 with 269 samples from papers up to 2022; our list, cut at the same year, gives 0.219. The values of $S$, $\rho$ and $\kappa$ of a sample must belong to the same direction, and we take each sample as isotropic with the published values. For one record sample this has been questioned~\cite{Deng2018}; without it the efficiency changes by less than 0.001. The records of the coolers are the weakest numbers of the table: between 200 and 290~K only about 1000 samples are left at each temperature, and a single one of them raises the record value of the COP between 300 and 250~K from 0.61 to 0.74. A better material that is not in the database raises the limits; the law itself does not change. The limits hold for devices that use each sample only at temperatures at which conditions (i) to (iv) hold for it. This restriction matters only where the published numbers contradict each other. If the same samples are admitted also at temperatures at which no figure of merit is printed, or at which the computed one is lower than the printed one, with condition (iv) as before, the numbers in the last column of Table~\ref{tab:materials} stay as they are, except that the engine between 300 and 1000~K goes from 0.2824 to 0.2825. If they are admitted wherever $S$, $\rho$ and $\kappa$ are known, the record value 0.232 becomes 0.26. But between 300 and 800~K, at every one of the points that raise it, the computed figure of merit is 1.47 to about 100 times the one printed in the paper, or $\rho\kappa$ is smaller than condition (iv) allows. Leads and contacts with local transport need not be listed separately: any conductor whose product $\rho\kappa$ is everywhere at least that of the law of Wiedemann and Franz, $2.44\times10^{-8}\,(\mathrm{V/K})^2\,T$, and whose Seebeck coefficient is below $0.1$~mV/K in size, leaves all numbers of Table~\ref{tab:materials} unchanged, and the bounds for the records, too. Taking a crystal as isotropic can make the limit too high or too low, depending on the direction that was published. Magnetic fields are not considered in this section.
+
+Ryu and coworkers~\cite{Ryu2023} have computed the efficiency \eqref{eq:classical} of an infinite cascade from this database before us, as the theoretical maximum for a given curve of the figure of merit, with the best single figure of merit at each temperature; they found 25 percent between 300 and 880~K. On the same terms, with papers up to 2021, our list gives 25.3 percent. The step from the best single material to the best couple lowers the value (in the current list from 0.266 to 0.256 between these temperatures), and Theorem~\ref{thm:law} turns it from the efficiency of an ideal cascade into a limit for every device.
+
+
+\section{Numerical tests}\label{sec:simulations}
+
+The theorem needs no numerical support, but numbers show how sharp it is and how it can be used. In this section temperatures are in units of that of the cold side, and the materials are invented.
+
+\paragraph{Cascades of an unequal couple.} In a leg that carries the current density $J$ along the heat flow, the ratio $\psi=q/J$ obeys the ordinary differential equation
+\begin{equation}\label{eq:leg}
+\frac{\dd\psi}{\dd T}=S-\frac{\rho\kappa}{\psi-TS},
+\end{equation}
+which follows from \eqref{eq:energy} and \eqref{eq:transport} and contains neither the length nor the shape of the leg. We solved it for one couple of unequal materials,
+\begin{align*}
+S_{\mathrm p}&=1.15+0.35\sin(1.7(T-0.6)), & (\rho\kappa)_{\mathrm p}&=1.1+0.5(T-1.5)^2,\\
+S_{\mathrm n}&=-0.55-0.20\cos(2.3(T-1)), & (\rho\kappa)_{\mathrm n}&=0.35+0.15\,T,
+\end{align*}
+divided the range of temperatures into equal steps of $\ln T$, one for each stage, and chose the areas and the current of every stage for the best performance. Between $T=2$ and $T=1$ the limit with the pair value \eqref{eq:pair} is $0.16334$. One stage reaches $0.16232$, two reach $0.16305$ and 32 stages $0.16334$, with a gap of $7\times10^{-6}$ of the limit. For a cooler between $T=1$ and $T=0.8$ the limit of the COP is $0.4338$; one stage reaches $0.3584$, and 32 stages leave a gap of $1.6\times10^{-4}$ of the limit. The gaps fall as $1/N^2$ with the number $N$ of stages (Fig.~\ref{fig:simulations}c), as Section~\ref{sec:converse} predicts, and always from below. With the best single figure of merit in the place of the pair value the limit for the engine would be $0.1945$, which no number of stages approaches.
+
+\paragraph{Attempts to break the law.} We also let a computer look for devices that violate it. The coupled equations were solved with finite elements in two and three dimensions, and the material was free at every place within a class with $zT\le0.6+1.2\exp(-((T-1.5)/0.35)^2)$: resistivity between $0.3$ and $30$ (principal values up to $117$ in the three-dimensional device on the grid of the search), Seebeck coefficient between $-1.5$ and $1.5$ (in three dimensions a full tensor for each), and the smallest thermal conductivity that the figure of merit allows, plus a free part between $0.05$ and $5$. With every material the class contains its mirror image, so that $a(T)$ belongs to the best single figure of merit; the value of a pair of unequal materials is tested by the cascades above. In a magnetic field the Nernst coefficient and the antisymmetric parts of $\rho$ and $\kappa$ are free too, and the class is given by the same function $a(T)$. The properties are interpolated between the points of a coarse grid. Starting from noise with a slight preference for p-type material on one side, a gradient search changed these numbers, between 867 and 8100 of them, and the voltage in order to raise the ratio of the work to the limit of the theorem. The hot and the cold side are at a distance of $1$. In two dimensions the devices are squares; the three-dimensional one is a box whose hot and cold sides measure $1\times\frac12$. The two contacts on the cold side leave a gap in the middle, of $\frac18$ or, in the pulsed and in the three-dimensional device, of $\frac14$; contacts on the sides reach from the height $0.1$ to $0.9$. The device with loss through its sides exchanges heat there with surroundings at $T=1.3$, with a heat transfer coefficient of $0.3$. The pulses have the period $0.1$, and the heat capacity per volume is $1$.
+
+\begin{table}[ht]
+\centering
+\caption{Devices found by the search between $T=2$ and $T=1$. Share: work divided by the largest work that the theorem allows for the same heat taken in at the same temperatures. Heat: net heat taken in at the hot side per time. Two grids of the finite elements, and the finest grid of a second program, which replaces the device by a network of small thermoelements.}\label{tab:devices}
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+ & share, two grids & heat, two grids & share, heat (network) \\
+\midrule
+2D, isotropic & 0.8583, 0.8585 & 3.700, 3.702 & 0.8592, 3.702 \\
+2D, isotropic, loss through the sides & 0.8560, 0.8562 & 3.912, 3.914 & 0.8569, 3.915 \\
+2D, isotropic, hot side pulsed & 0.7557, 0.7555 & 3.369, 3.364 & 0.7561, 3.359 \\
+2D, magnetic field, contacts on the cold side & 0.9666, 0.9667 & 5.340, 5.341 & 0.9669, 5.340 \\
+2D, magnetic field, contacts on the sides & 0.9854, 0.9855 & 4.188, 4.189 & 0.9853, 4.189 \\
+3D, anisotropic & 0.9879, 0.9880 & 4.521, 4.522 & 0.9870, 4.510 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/simulations.pdf}
+\caption{(a) The first device of Table~\ref{tab:devices}. Colour: Seebeck coefficient (orange positive, blue negative), stronger where the material conducts better; lines: isotherms; arrows: current. The search has invented the thermocouple. (b) Work divided by the limit during the searches, less small penalties for cells that the grid does not resolve. (c) Relative distance of cascades of one unequal couple from the limit.}\label{fig:simulations}
+\end{figure}
+
+In the device with contacts on its sides each contact has one potential but not one temperature, so the condition \eqref{eq:null} on the terminals does not hold. The law holds for it nevertheless: the materials of this class satisfy $M_a\ge0$, that is, \eqref{eq:admissible} with $\lambda=0$, and then the proof of Theorem~\ref{thm:law} does not use this condition. No heat enters through these contacts.
+
+No device passes the limit (Table~\ref{tab:devices}, Fig.~\ref{fig:simulations}b), and the two programs agree. The largest difference is that of the three-dimensional device, $0.0010$ in the share, where the grids are coarsest; extrapolated to vanishing cells, both programs give $0.988$. Without a field the search invents the thermocouple: two tapered legs of opposite sign that meet at the hot side (Fig.~\ref{fig:simulations}a). The loss formula \eqref{eq:loss} shows where the missing 14 percent go: four fifths of the losses lie in the middle third of the device, between the legs, most of them near the junction at the hot side and between the contacts at the cold side. A magnetic field or an anisotropic crystal makes the junction superfluous, and the search comes within $1.2$ percent of the limit. The test is sharp: the two best devices would violate the law if $a(T)$ were only two percent smaller. When the search is allowed to pulse the hot side between $1.05$ and $2$ and to change the materials in time, it switches the pulses off and keeps the hot side at $2$. With a prescribed pulse, in which the hot side is at $2$ for one half of the period and at $1.4$ for the other, and with materials that change in time, the device stays below its limit too.
+
+\paragraph{The loss formula.} In every steady device the sum $\sum w\,\delta Q$ over the surface and the volume integral in \eqref{eq:loss} agree. For the first device of the table they are $-0.010522$ of $\sum w|\delta Q|$, with a difference of $3\times10^{-6}$, $8\times10^{-7}$ and $4\times10^{-7}$ on grids with 64, 128 and 192 cells per side. In the pulsed device the finite time step adds a loss of its own, about 15 percent of the sum with 16 steps per period. With it the balance closes to $2\times10^{-5}$. It has the same sign as the other losses and could hide a small violation, but without it the share of this device would be $0.79$ in the place of $0.76$, still far below the limit. With 32 or 64 steps the share changes by no more than $0.0002$.
+
+\paragraph{A warning.} Our first searches reported several times the limit for coolers and 99 percent of it for generators. Both were errors of the grid. In the coolers most of the temperature difference lay across a few cells, inside which the weight $w$ falls by a large factor. In the generators each cell had a material of its own, and the search had built checkerboards: finite elements let heat and current pass through the points where two good cells touch. On the exactly solvable checkerboard~\cite{Keller1964} with a contrast of $10^4$ this makes the conductance 11 times too large even with 180 cells per side. The effect is known from the optimization of structures~\cite{DiazSigmund1995}. Reported gains from optimized or composite devices should be checked against \eqref{eq:main}: if a computed device violates it, the grid is too coarse, the program has an error, or one of the assumptions of Table~\ref{tab:assumptions} is broken, for example by a contact that nobody counted.
+
+
+\section{Scope}\label{sec:scope}
+We discuss the first three assumptions of Table~\ref{tab:assumptions}; the fourth is the subject of Appendix~\ref{app:interfaces}.
+
+\paragraph{The stored energy depends on temperature alone, and only electric work is done.} Consider a cell with zero Seebeck coefficient whose open-circuit voltage is $\alpha T$. It is discharged by the charge $q_0$ at $\Th$, cooled to $\Tc$, charged again and heated. If this is done slowly, the work per cycle is close to $\alpha(\Th-\Tc)q_0>0$, although $a=0$ if no other thermoelectric material is used, and Corollary~\ref{cor:gen} would allow nothing. There is no contradiction: charge piles up in the electrodes, so $\dv\JJ\ne0$, and the stored energy depends on the charge as well as on $T$. Engines of this kind exist~\cite{Lee2014}. The same holds for pyroelectric, magnetocaloric and elastocaloric cycles, where the stored energy depends on a field or a strain that changes in step with the temperature, or where the field or the stress does work. In a steady state without moving matter none of this occurs. A liquid that carries charged substances between a hot and a cold cell does the same as the cycle, and is outside too. A capacitor between a hot and a cold plate is a milder case. If each plate keeps its temperature, the law holds without any change. If the temperatures of the plates vary in step with the current, the capacitor can take the place of a second material. Such a device still obeys the law, but with other numbers $a$ and $b$: for isotropic materials without a field the largest $S^2/(\rho\kappa)$ of a \emph{single} material on the list takes the place of the figure of merit of the best pair (Appendix~\ref{app:extensions}).
+
+\paragraph{The transport is local.} Equation \eqref{eq:transport} has one temperature and one electrochemical potential at each place. It fails when carriers cross a layer without scattering, in a gap crossed by electrons, where light is turned into electric power, and in a junction in which electrons and holes are not in equilibrium. For such junctions we have no bound. A contact that carries current across a jump of the temperature is covered if it behaves like a thin layer with local transport coefficients of its own (Lemma~\ref{lem:interface}). Then it has to be put on the list. This is a real condition: a contact that conducts current well and heat badly works as a leg of a couple, even if its own Seebeck coefficient is zero.
+
+\paragraph{Linearity is not essential.} Theorem~\ref{thm:law} uses only that $r\,c-p+\lambda\,\JJ\cdot\gv\ge0$ in every local state, with $r$ and $\lambda$ that depend on temperature alone. If the transport is not linear, but local, the theorem holds with every $r$ for which there is such a $\lambda$. Linear transport is needed for the closed forms of Section~\ref{sec:local}.
+
+\paragraph{Open questions.}
+\begin{enumerate}[label=\textbf{Question \arabic*.},leftmargin=*,align=left]
+\item The cascades of Theorem~\ref{thm:converse} give every stage a load of its own. What is the exact limit for devices with a single load, or with a given number of terminals?
+\item Do finitely many contacts and insulated sides suffice to approach the limit for crystals and in a magnetic field? If not, what is the limit for a given number of contacts?
+\item Is there a law of this kind for junctions in which electrons and holes are not in equilibrium, and for layers that carriers cross without scattering?
+\item Which exchanges of heat can be reached when the stored energy depends on a second variable, such as charge, field or strain?
+\end{enumerate}
+
+\appendix
+\section{Weak states, interfaces and extensions}\label{app:weak}
+
+\subsection{Weak periodic states}\label{app:states}
+
+Let $\Omega\subset\R^3$ be a bounded Lipschitz domain and $\tau>0$ the period. We write $\Omega_\tau=\Omega\times(0,\tau)$ and extend all functions periodically in time. A steady state is a state that does not depend on time. A \emph{weak periodic state} consists of the following.
+\begin{enumerate}[label=(S\arabic*),leftmargin=*]
+\item A temperature $T\in L^2(0,\tau;H^1(\Omega))$ with values in a compact interval $I\subset(0,\infty)$, and $\gv=-\nabla T$.
+\item Fields $\JJ,\EE,\qq\in L^2(\Omega_\tau;\R^3)$ that satisfy \eqref{eq:transport} almost everywhere, with the matrices of an entry $m(\xx,t)$ of the list at the temperature $T(\xx,t)$. The matrices need only be measurable in $\xx$ and $t$.
+\item A stored energy $h\in L^2(\Omega_\tau)$ with $T=\theta(\xx,h)$, where $\theta(\xx,\eta)$ is measurable in $\xx$ and continuous and nondecreasing in $\eta\in\R$. Where $\theta$ is constant in $h$, the material takes up latent heat; melting and freezing are included.
+\item The energy law with an integrable heat supply $j$ at the surface (heat taken in per area and time): for all periodic $v\in L^2(0,\tau;H^1(\Omega))\cap L^\infty$ with $\partial_tv\in L^2(\Omega_\tau)$,
+\begin{equation}\label{eq:weakenergy}
+-\int\!\!\int_{\Omega_\tau}\bigl[h\,\partial_tv+\qq\cdot\nabla v+(\JJ\cdot\EE)\,v\bigr]\dd V\dd t=\int_0^\tau\!\!\int_{\partial\Omega}v\,j\dd A\dd t .
+\end{equation}
+\item No net current from hot to cold: for every Lipschitz function $\Lambda$ on $I$, $\int\!\!\int_{\Omega_\tau}\JJ\cdot\nabla\Lambda(T)\dd V\dd t=0$.
+\end{enumerate}
+The measure $\mu$ is defined by $\int\varphi\dd\mu=\int_0^\tau\!\int_{\partial\Omega}\varphi(T)\,j\dd A\dd t$ for continuous $\varphi$, where $T$ on $\partial\Omega$ is the trace. With $v=1$, \eqref{eq:weakenergy} gives $W=-\int\!\!\int\JJ\cdot\EE=\mu(I)$. Condition (S5) is \eqref{eq:null}, integrated over a period. It holds if $\dv\JJ=0$ at each time and the charge that passes through the surface during a period adds up to zero at each temperature.
+
+\begin{theorem}\label{thm:weak}
+Let $r\ge0$ and $\lambda$ be bounded measurable functions on $I$ such that $(r(T),\lambda(T))$ satisfies \eqref{eq:admissible} for every $T\in I$. Then every weak periodic state satisfies the loss formula \eqref{eq:loss}, and therefore \eqref{eq:main}.
+\end{theorem}
+\begin{proof}
+\begin{enumerate}[label=(\arabic*),leftmargin=*]
+\item The function $w=w_r$ is Lipschitz on $I$, positive and nonincreasing, and $w'=-rw/T$ almost everywhere. By Lemma~\ref{lem:chain} below, $w(T)\in L^2(0,\tau;H^1(\Omega))$ and $\nabla w(T)=w'(T)\nabla T=\frac{r(T)w(T)}T\,\gv$ almost everywhere.
+\item For $\delta\in(0,\tau)$ let
+\[
+v_\delta(\xx,t)=\frac1\delta\int_0^\delta w(T(\xx,t-s))\dd s,\qquad v_{-\delta}(\xx,t)=\frac1\delta\int_0^\delta w(T(\xx,t+s))\dd s .
+\]
+Both are allowed in \eqref{eq:weakenergy}, because their time derivatives are bounded. For $\delta\to0$ both converge to $w(T)$ in $L^2(0,\tau;H^1(\Omega))$, so their traces converge in $L^2(\partial\Omega\times(0,\tau))$. All these functions are bounded by $\max_Iw$. Along a sequence they converge almost everywhere, and by dominated convergence we can pass to the limit in the terms with $\JJ\cdot\EE\in L^1$ and with $j\in L^1$.
+\item So the term with $h$ in \eqref{eq:weakenergy} has a limit $\Theta$, the same for $v_\delta$ and $v_{-\delta}$, and
+\begin{equation}\label{eq:Theta}
+\Theta-\int\!\!\int_{\Omega_\tau}\bigl[\qq\cdot\nabla w(T)+w(T)\,\JJ\cdot\EE\bigr]\dd V\dd t=\int w\dd\mu .
+\end{equation}
+\item Continue $w$ outside $I$ by its values at the two ends of $I$, and let $H(\xx,\eta)=\int_0^\eta w(\theta(\xx,\zeta))\dd\zeta$, so $|H|\le C|\eta|$. Since $w$ does not increase and $\theta$ does not decrease, $H$ is concave in $\eta$, with the derivative $w(T)$ at $\eta=h$. Hence, for any two times,
+\[
+H(\xx,h(t'))-H(\xx,h(t))\le w(T(t))\,\bigl(h(t')-h(t)\bigr).
+\]
+\item For $v_\delta$ the term with $h$ is, after a shift of time by $\delta$ in one part,
+\begin{align*}
+-\frac1\delta\int\!\!\int h(t)\bigl[w(T(t))-w(T(t-\delta))\bigr]&=\frac1\delta\int\!\!\int w(T(t))\bigl[h(t+\delta)-h(t)\bigr]\\
+&\ge\frac1\delta\int\!\!\int\bigl[H(h(t+\delta))-H(h(t))\bigr]=0 ,
+\end{align*}
+because of the period. For $v_{-\delta}$ it is $\frac1\delta\int\!\!\int w(T(t))[h(t)-h(t-\delta)]\le0$ for the same reason. So $\Theta=0$.
+\item Insert (1) into \eqref{eq:Theta}: $\int w\dd\mu=-\int\!\!\int w(T)\,M_{r(T)}(\JJ,\gv)$.
+\item Let $\Lambda'=w\lambda$. Then $\Lambda$ is Lipschitz and $\nabla\Lambda(T)=-w(T)\lambda(T)\,\gv$, so (S5) gives $\int\!\!\int w\lambda\,\JJ\cdot\gv=0$. Subtract this from (6). The result is \eqref{eq:loss}, and its right side is not positive by \eqref{eq:admissible}.\qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{lemma}[Chain rule]\label{lem:chain}
+Let $T\in H^1(\Omega)$ have values in $I$, let $\psi$ be a bounded measurable function on $I$ and $\Psi'=\psi$ almost everywhere, $\Psi$ Lipschitz. Then $\Psi(T)\in H^1(\Omega)$ and $\nabla\Psi(T)=\psi(T)\nabla T$ almost everywhere. If $N\subset I$ is a null set, then $\nabla T=0$ almost everywhere on $\{T\in N\}$, so the values of $\psi$ on $N$ do not matter.
+\end{lemma}
+\begin{proof}
+(1) For continuous $\psi$ this is the usual chain rule. (2) Let $\phi$ be a test function and $\psi$ continuous. Then $\bigl|\int\psi(T)\,\phi\,\partial_iT\bigr|=\bigl|\int(\Psi(T)-\Psi(T_*))\,\partial_i\phi\bigr|\le\|\psi\|_{L^1(I)}\,\|\partial_i\phi\|_{L^1}$ with any $T_*\in I$. (3) So the signed measure $A\mapsto\int_{\{T\in A\}}\phi\,\partial_iT$ on $I$ has a bounded density and vanishes for null sets $N$. This holds for every $\phi$, hence $\partial_iT=0$ almost everywhere on $\{T\in N\}$. (4) For bounded measurable $\psi$ take continuous $\psi_k$ with a common bound and $\psi_k\to\psi$ almost everywhere on $I$. Then $\Psi_k(T)\to\Psi(T)$ uniformly, if the constants are chosen suitably, and $\psi_k(T)\nabla T\to\psi(T)\nabla T$ in $L^2$ by (3) and dominated convergence.
+\end{proof}
+
+\paragraph{Reservoirs.} Let the state be steady and let heat enter only through finitely many surface pieces $\Gamma_i$ with constant temperature $T_i$ and positive distances. That is, the left side of \eqref{eq:weakenergy} vanishes for every $v$ whose trace is zero on all $\Gamma_i$. Then no assumption on the integrability of $j$ is needed. Let $\chi_i$ be smooth, $\chi_i=1$ near $\Gamma_i$ and $\chi_i=0$ near the other pieces, and let $Q_i$ be the left side of \eqref{eq:weakenergy} for $v=\chi_i$. For $v=w(T)-\sum_iw(T_i)\chi_i$, which vanishes on all $\Gamma_i$, the left side is zero. So it equals $\sum_iw(T_i)Q_i$ for $v=w(T)$, and the proof goes through with $\mu=\sum Q_i\delta_{T_i}$.
+
+\subsection{Interfaces}\label{app:interfaces}
+
+Let the device be cut into finitely many pieces, bounded Lipschitz domains each, by surfaces $\Sigma$ at which the temperature may jump. Let $T_1,T_2$ be the temperatures on the two sides, $j_n$ the current per area from side 1 to side 2, $q_1$ the heat that leaves side 1 and $q_2$ the heat that enters side 2. We assume that $q_1,q_2,j_n$ are integrable over $\Sigma\times(0,\tau)$, that the interface stores no energy and carries no heat or current along itself, and that no net current flows from hot to cold, where the current through $\Sigma$ now counts too. In the place of (S5) this means
+\begin{equation}\label{eq:nullsigma}
+\int\!\!\int_{\Omega_\tau}\JJ\cdot\nabla\Lambda(T)\dd V\dd t+\int\!\!\int_\Sigma j_n\bigl(\Lambda(T_2)-\Lambda(T_1)\bigr)\dd A\dd t=0
+\end{equation}
+for every Lipschitz function $\Lambda$ on $I$, with the first integral over the pieces. The power that the interface uses up per area is $P=q_2-q_1$, electrical or, between bodies that slide on each other, by friction, and $-P$ is counted as work.
+
+\begin{lemma}\label{lem:interface}
+Let $w'=-rw/T$ and $\Lambda'=w\lambda$ as above. The loss formula holds with the additional term
+\begin{equation}\label{eq:interface}
+-\int\!\!\int_\Sigma\Bigl[w(T_2)\,q_2-w(T_1)\,q_1-j_n\bigl(\Lambda(T_2)-\Lambda(T_1)\bigr)\Bigr]\dd A\dd t
+\end{equation}
+on the right side. The bracket is not negative in each of these cases:
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item $T_1=T_2$ and $P\ge0$: a contact with electrical resistance or friction.
+\item $j_n=0$, $P\ge0$, and the colder side gives off no heat, that is, $q_2\ge0$ if $T_1>T_2$ and $q_1\le0$ if $T_1<T_2$: a contact with thermal resistance and no current, with or without friction, or radiation across a gap.
+\item Current and a jump of temperature together, if the interface is a thin layer of materials on the list, in which $\JJ=j_n\nn$, $T$ and the heat flux $q$ along $\nn$ are absolutely continuous functions of the coordinate across the layer, all temperatures lie in $I$, and no energy is stored. Across the layer \eqref{eq:transport} holds with $\gv=-T'\nn$, and $q'=\JJ\cdot\EE$, where the prime is the derivative along $\nn$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) Apply Theorem~\ref{thm:weak}, step (6), to each piece, and add. The surface $\Sigma$ contributes the heat $-q_1$ at $T_1$ and $q_2$ at $T_2$, so $\int w\dd\mu+\int\!\!\int_\Sigma[w(T_2)q_2-w(T_1)q_1]=-\int\!\!\int wM_r$. (2) By \eqref{eq:nullsigma}, $\int\!\!\int w\lambda\,\JJ\cdot\gv=\int\!\!\int_\Sigma j_n(\Lambda(T_2)-\Lambda(T_1))$. This and (1) give \eqref{eq:interface}. (3) In case (a) the bracket is $w(T_1)P$. In case (b) it is $w(T_1)P+(w(T_2)-w(T_1))\,q_2$ if $T_1>T_2$, and $w(T_2)P-(w(T_1)-w(T_2))\,q_1$ if $T_1<T_2$. Both are not negative, because $w$ does not increase. (4) In case (c) let $\zeta$ be the coordinate across the layer. There $\frac{\dd}{\dd\zeta}\bigl[w\,q-j_n\Lambda\bigr]=w\,\bigl[M_r+\lambda\,\JJ\cdot\gv\bigr]\ge0$, with $\JJ=j_n\nn$ and $\gv=-T'(\zeta)\nn$. The bracket is the integral of this from side 1 to side 2.
+\end{proof}
+
+Case (c) is a real condition. A layer that conducts current well and heat badly works as a leg of a couple, even if its own Seebeck coefficient is zero. In the extreme case it is an ideal return wire, and the bound for the bulk materials alone is no longer valid. So a contact that carries current across a jump of temperature has to be on the list. If it is a uniform layer, it enters with its own $S$ and the product of its electrical resistance and its thermal conductance, which takes the place of $\rho\kappa$. If it is not uniform, every part of it counts as a material. For a contact that is no layer with local transport, for example a tunnel junction, the condition is that the bracket in \eqref{eq:interface} is not negative.
+
+\paragraph{Example.} Take a single isotropic material with $S=200\,\mu\mathrm{V/K}$, $\rho=10^{-5}\,\Omega\,\mathrm m$ and $\kappa=1.5\,\mathrm{W/(m\,K)}$, at all temperatures. For this list $z=0$, and Corollary~\ref{cor:gen} allows no work. Now build a couple between $400\,$K and $300\,$K. One leg is $1\,$mm long and spans the whole difference of temperature. The other leg is a piece of the same material at $300\,$K whose resistance we neglect. It touches the hot plate through a poor contact of the same cross-section, at which the temperature jumps by $100\,$K. The contact has no Seebeck coefficient, the thermal conductance $G=1132\,\mathrm{W/(m^2K)}$ and, by the law of Wiedemann and Franz at $350\,$K, the electrical resistance $R_{\mathrm c}=7.54\times10^{-9}\,\Omega\,\mathrm m^2$. With half of its Joule heat going to each side, and for each unit of area of one leg, the couple gives $5.7\,\mathrm{kW/m^2}$ from $303\,\mathrm{kW/m^2}$ at the best load, an efficiency of $1.87$ percent. The entropy grows, and nothing is wrong: the contact is the second material. If it is put on the list with $S=0$ and with $R_{\mathrm c}G$ in the place of $\rho\kappa$, the best pair has $zT=0.30$ at $350\,$K, and Corollary~\ref{cor:gen} gives the limit $1.87$ percent. The couple reaches it to within $0.0002$ percentage points. The two resistances alone do not describe every contact: if all the Joule heat of this one went to the hot side, which the second law allows, the couple would reach $1.88$ percent, more than the limit for the uniform layer.
+
+\subsection{Extensions}\label{app:extensions}
+
+The proof of Theorem~\ref{thm:weak} adds up local terms. Each of the following effects adds one more term to the right side of \eqref{eq:loss}, and the term is not positive.
+
+\begin{proposition}\label{prop:ext}
+The law \eqref{eq:main} remains true under the following changes, if the added sources of heat are integrable.
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item \emph{Switches.} The matrices $\rho,S,\Pi,\kappa$ change with time in any way, if every state of the switch is on the list, the stored energy does not depend on the state of the switch, and switching takes no work, or only work that turns into heat where it is spent, as in (e).
+\item \emph{Heat supplied inside the body,} for example by nuclear decay, or by light that is turned into heat where it is absorbed. It is counted in $\mu$ at the temperature of the place where it is supplied.
+\item \emph{Heat exchange at a distance,} for example radiation between inner surfaces, if it carries heat from hotter to colder places only. The measure $\nu$ of the heat that goes from $\xx$ to $\mathbf y$ at the time $t$ is finite, and the heat given off and the heat taken in have densities with respect to volume or surface area, times time.
+\item \emph{Motion.} The device consists of finitely many bodies, which may turn, slide on each other, touch and separate. Each body fills a region $\Omega_i(t)$, a bounded Lipschitz domain at $t=0$, and moves with a bounded measurable velocity $\mathbf u(\xx,t)$ that is Lipschitz in $\xx$ inside the body, uniformly in $t$. The motion keeps the volume of every part and carries no charge, so $\dv\JJ=0$ in each body at each time. A body moves rigidly, or the stresses in it only turn work into heat where they deform it, at a rate $\Phi\ge0$ per volume as in (e). Fields do work on the body only through its currents, not through a magnetization or a polarization. The regions and velocities have the period $\tau$ in $t$. The storage law moves with the material: $T=\theta(\xx,t,h)$ with $(\partial_t+\mathbf u\cdot\nabla)\theta(\xx,t,\eta)=0$ for fixed $\eta$, and $\theta$ has the period $\tau$ in $t$. The heat that enters each body through its surface is integrable, and where bodies touch, one of the cases (a) to (c) of Lemma~\ref{lem:interface} holds. No net current flows from hot to cold, in the sense of \eqref{eq:nullsigma}. Examples are a rotor with brushes, a heat switch that opens and closes, and a stirred viscous liquid that does not expand. Here $\EE$ is the field seen by the moving material, and mechanical work is counted as work.
+\item \emph{Friction,} or any other process that turns work into heat at a rate $\Phi\ge0$ per volume, if the work is counted. Friction at a contact is part of $P$ in Lemma~\ref{lem:interface}.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) Theorem~\ref{thm:weak} allows matrices that depend on $t$, and (e) covers the heat of switching. (b) A supply $f$ per volume and time adds $\int\!\!\int fv$ to the right side of \eqref{eq:weakenergy}, and $\int\!\!\int f\,w(T)$ is its part of $\int w\dd\mu$. (c) Because of the densities, the temperatures at both ends are defined $\nu$-almost everywhere. The exchange adds $-\int[w(T(\mathbf y,t))-w(T(\xx,t))]\dd\nu\le0$ to the right side of \eqref{eq:loss}, because $T(\mathbf y,t)\le T(\xx,t)$ where $\nu$ lives and $w$ does not increase.
+
+(d) (1) Consider first one body $\Omega_i(t)$ with all the heat that enters through its surface, also from other bodies. The energy law is $\partial_th+\dv(h\mathbf u)+\dv\qq=\JJ\cdot\EE+\Phi$; the term with $\Phi$ is treated in (e). No material passes through the surface, so in \eqref{eq:weakenergy} the domain becomes $\Omega_i(t)$ and $\partial_tv$ becomes $\partial_tv+\mathbf u\cdot\nabla v$. (2) Let $X(t',t)$ be the map that takes the place of a particle at the time $t$ to its place at the time $t'$, and $s=t'-t$. It is Lipschitz with its inverse, preserves the volume, and its gradient differs from the identity by at most $e^{K|s|}-1$, where $K$ is the Lipschitz constant of $\mathbf u$. (3) In step (2) of the proof take the averages of $w(T)$ along the motion, for example $v_\delta(\xx,t)=\frac1\delta\int_0^\delta w(T)\bigl(X(t-s,t)\xx,\,t-s\bigr)\dd s$. Then $(\partial_t+\mathbf u\cdot\nabla)v_\delta$ is $\frac1\delta$ times the difference of $w(T)$ at the two ends of the path, hence bounded, and by (2) $v_\delta\to w(T)$ in $L^2$ together with the gradients, and the traces converge as before. (4) With $\theta$ also $H$ moves with the material and has the period $\tau$ in $t$. The inequality of step (4) holds for each piece of material. Because the motion preserves the volume, the integral of $H$ at the time $t+\delta$, taken along the paths that start in $\Omega_i(t)$, is the integral over $\Omega_i(t+\delta)$, which has the period $\tau$ in $t$. So $\Theta=0$ as before. This gives step (6) of the proof of Theorem~\ref{thm:weak} for the body. (5) Add the bodies. As in the proof of Lemma~\ref{lem:interface}, the surfaces at which they touch add the term \eqref{eq:interface}, which is not positive. (6) The force of a magnetic field on the moving conductor does work. The power $-\JJ\cdot\EE$ with the field in the moving material is the sum of electric and mechanical power given out.
+
+(e) The heat $\Phi$ adds $-\int\!\!\int w\,\Phi\le0$ to the right side of \eqref{eq:loss}, and $-\int\!\!\int\Phi$ to the work.
+\end{proof}
+
+The conditions on the work in (a) and (d) are needed. A medium can have a stored energy that depends on the temperature alone and still turn heat into work. An ideal gas does so when it expands at $\Th$ and is compressed at $\Tc$. Ideal rubber, which even keeps its volume, does so when it contracts at $\Th$ and is stretched at $\Tc$. A paramagnet with Curie's law does so even as a rigid body, when a magnet draws it in at $\Tc$ and it is pulled out at $\Th$. The energy law \eqref{eq:energy} contains electric work only and leaves such cycles out.
+
+\paragraph{Open streams.} We state this for smooth fields. Let a liquid enter through one part of the surface at the temperature $T_{\mathrm{in}}$ and leave through another at $T_{\mathrm{out}}$, with the heat capacity $C(T)$ per unit time. Then the flux $H\mathbf u\cdot\nn$ through the surface no longer vanishes. It adds $\int_{T_{\mathrm{out}}}^{T_{\mathrm{in}}}w(T)\,C(T)\dd T$ to the left side of \eqref{eq:loss}. So the stream counts as a supply of the heat $C(T)\dd T$ at each temperature $T$ between inlet and outlet, as in Corollary~\ref{cor:stream}.
+
+\paragraph{Charge that is stored between hot and cold.} Let the device also charge and discharge capacitors with the period $\tau$. We assume that the voltage of a capacitor at a given charge, measured between the electrochemical potentials of its plates, does not depend on the temperature of either plate. (Otherwise energy is stored in the manner of Section~\ref{sec:scope}.) Then the capacitors give no work over a period. If the current $I_k(t)$ flows onto the plate $k$ of the temperature $T_k(t)$, the integral in (S5) is $\sum_k\int_0^\tau\Lambda(T_k)\,I_k\dd t$.
+
+If each plate keeps its temperature, this sum is zero, because the charge of each plate returns to its value after a period. So (S5) holds, although the instantaneous form \eqref{eq:null} does not, and Theorem~\ref{thm:weak} applies without any change: capacitors between hot and cold plates of fixed temperature do not help.
+
+If the temperature of a plate changes in step with its charge, (S5) fails, and a single isotropic material can give work although its $a$ is zero. For example, let a leg join two plates, and let the charge $q_0$ flow through it while one plate is at $\Th$ and the other at $\Tc$, and flow back while both are at $\Tc$. If this is done slowly, the work is close to $q_0\bigl|\int_{\Tc}^{\Th}S\dd T\bigr|$ for the better one of the two directions. A weaker law remains. Theorem~\ref{thm:weak} needs (S5) only for the term with $\lambda$; with $\lambda=0$ its proof uses (S1) to (S4) alone. So the law still holds for every $r$ with $M_r\ge0$ for all entries of the list, that is, with $\sigma=0$ in Lemma~\ref{lem:zT}. This is the bound with the ideal partner on the list. For isotropic materials without a field $z$ is then the largest $S^2/(\rho\kappa)$ of a single material. We make no statement about bodies that carry charge between places of different temperature.
+
+\paragraph{More than one current.} If several quantities flow, each without sources and each with (S5), for example charge and a dissolved substance, replace $\JJ\cdot\EE$ by $\sum_k\JJ_k\cdot\EE_k$ and $\lambda\,\JJ\cdot\gv$ by $\sum_k\lambda_k\JJ_k\cdot\gv$. The proof of Theorem~\ref{thm:weak} remains the same. We have not studied the converse for this case.
+
+\paragraph{Two temperatures at one place.} If electrons and lattice have different temperatures $T_{\mathrm e}$ and $T_{\mathrm l}$, suppose that each part has its own energy law, that heat in the lattice flows from hot to cold, that the exchange between the two flows from hot to cold, as in (c), that heat at the surface is counted at the temperature of the part that takes it in, and that (S5) holds with $T_{\mathrm e}$. The law then holds with $r$ and $\lambda$ taken from the electrons at $T_{\mathrm e}$. Their figure of merit contains only the electronic part of $\kappa$, so it is larger. A bound with the measured $\kappa$ of the whole material needs a common temperature.
+
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{99}\footnotesize
+\bibitem{Altenkirch1909} E. Altenkirch, \emph{Phys. Z.} \textbf{10}, 560--580 (1909); \textbf{12}, 920 (1911).
+\bibitem{Boerdijk1959} A.~H. Boerdijk, Contribution to a general theory of thermocouples, \emph{J. Appl. Phys.} \textbf{30}, 1080--1083 (1959). \href{https://doi.org/10.1063/1.1776982}{doi:10.1063/1.1776982}
+\bibitem{Sherman1960} B. Sherman, R.~R. Heikes and R.~W. Ure, Calculation of efficiency of thermoelectric devices, \emph{J. Appl. Phys.} \textbf{31}, 1--16 (1960). \href{https://doi.org/10.1063/1.1735380}{doi:10.1063/1.1735380}
+\bibitem{Clingman1961} W.~H. Clingman, Entropy production and optimum device design, \emph{Adv. Energy Convers.} \textbf{1}, 61--79 (1961). \href{https://doi.org/10.1016/0365-1789(61)90008-X}{doi:10.1016/0365-1789(61)90008-X}
+\bibitem{SnyderUrsell2003} G.~J. Snyder and T.~S. Ursell, Thermoelectric efficiency and compatibility, \emph{Phys. Rev. Lett.} \textbf{91}, 148301 (2003). \href{https://doi.org/10.1103/PhysRevLett.91.148301}{doi:10.1103/PhysRevLett.91.148301}
+\bibitem{BergmanLevy1991} D.~J. Bergman and O. Levy, Thermoelectric properties of a composite medium, \emph{J. Appl. Phys.} \textbf{70}, 6821--6833 (1991). \href{https://doi.org/10.1063/1.349830}{doi:10.1063/1.349830}
+\bibitem{Yang2013} Y. Yang, F.~Y. Ma, C.~H. Lei, Y.~Y. Liu and J.~Y. Li, Is thermoelectric conversion efficiency of a composite bounded by its constituents? \emph{Appl. Phys. Lett.} \textbf{102}, 053905 (2013). \href{https://doi.org/10.1063/1.4791684}{doi:10.1063/1.4791684}
+\bibitem{YanMalen2013} Y. Yan and J.~A. Malen, Periodic heating amplifies the efficiency of thermoelectric energy conversion, \emph{Energy Environ. Sci.} \textbf{6}, 1267--1273 (2013). \href{https://doi.org/10.1039/c3ee24158k}{doi:10.1039/c3ee24158k}
+\bibitem{HarmanHonig1963} T.~C. Harman and J.~M. Honig, Theory of galvano-thermomagnetic energy conversion devices. III. Generators constructed from anisotropic materials, \emph{J. Appl. Phys.} \textbf{34}, 189--194 (1963). \href{https://doi.org/10.1063/1.1729064}{doi:10.1063/1.1729064}
+\bibitem{Benenti2011} G. Benenti, K. Saito and G. Casati, Thermodynamic bounds on efficiency for systems with broken time-reversal symmetry, \emph{Phys. Rev. Lett.} \textbf{106}, 230602 (2011). \href{https://doi.org/10.1103/PhysRevLett.106.230602}{doi:10.1103/PhysRevLett.106.230602}
+\bibitem{Ioffe1957} A.~F. Ioffe, \emph{Semiconductor Thermoelements and Thermoelectric Cooling} (Infosearch, London, 1957).
+\bibitem{Milton2002} G.~W. Milton, \emph{The Theory of Composites} (Cambridge University Press, Cambridge, 2002). \href{https://doi.org/10.1017/CBO9780511613357}{doi:10.1017/CBO9780511613357}
+\bibitem{Goldsmid2011} H.~J. Goldsmid, Application of the transverse thermoelectric effects, \emph{J. Electron. Mater.} \textbf{40}, 1254--1259 (2011). \href{https://doi.org/10.1007/s11664-010-1357-3}{doi:10.1007/s11664-010-1357-3}
+\bibitem{HarmanHonig1962} T.~C. Harman and J.~M. Honig, Theory of galvano-thermomagnetic energy conversion devices. I. Generators, \emph{J. Appl. Phys.} \textbf{33}, 3178--3188 (1962). \href{https://doi.org/10.1063/1.1931132}{doi:10.1063/1.1931132}
+\bibitem{BrandnerSeifert2013} K. Brandner and U. Seifert, Multi-terminal thermoelectric transport in a magnetic field: bounds on Onsager coefficients and efficiency, \emph{New J. Phys.} \textbf{15}, 105003 (2013). \href{https://doi.org/10.1088/1367-2630/15/10/105003}{doi:10.1088/1367-2630/15/10/105003}
+\bibitem{Stark2014} J. Stark, K. Brandner, K. Saito and U. Seifert, Classical Nernst engine, \emph{Phys. Rev. Lett.} \textbf{112}, 140601 (2014). \href{https://doi.org/10.1103/PhysRevLett.112.140601}{doi:10.1103/PhysRevLett.112.140601}
+\bibitem{Katsura2025} Y. Katsura, M. Kumagai, T. Mato, Y. Takada, Y. Ando, E. Fujita, F. Hosono, E. Koyama, F. Mudasar, N.~T.~P. Ton, N. Saito, Y. Sakamoto, A. Tanaka, D. Yana, K. Kimura, K. Tsuda and M. Demura, Starrydata: from published plots to shared materials data, \emph{Sci. Technol. Adv. Mater. Methods} \textbf{5}, 2506976 (2025). \href{https://doi.org/10.1080/27660400.2025.2506976}{doi:10.1080/27660400.2025.2506976}
+\bibitem{Starrydata202612} T. Mato, M. Kumagai and Y. Katsura, 20261201\_starrydata2, data set, figshare (2026), license CC BY 4.0. \href{https://doi.org/10.6084/m9.figshare.35162644.v1}{doi:10.6084/m9.figshare.35162644.v1}
+\bibitem{Jiang2022} B. Jiang, W. Wang, S. Liu, Y. Wang, C. Wang, Y. Chen, L. Xie, M. Huang and J. He, High figure-of-merit and power generation in high-entropy GeTe-based thermoelectrics, \emph{Science} \textbf{377}, 208--213 (2022). \href{https://doi.org/10.1126/science.abq5815}{doi:10.1126/science.abq5815}
+\bibitem{Wen2025} L. Wen, L. Yin, X. Li, S. Chen, T. Zhang, J. Cheng, B. Ma, Y. Ren, L. Xiao, J. Mao, F. Cao and Q. Zhang, Unified contact layer design for highly efficient segmented PbTe/Bi$_2$Te$_3$ thermoelectric devices, \emph{Energy Environ. Sci.} \textbf{18}, 9939--9948 (2025). \href{https://doi.org/10.1039/D5EE04306A}{doi:10.1039/D5EE04306A}
+\bibitem{Jia2024} B. Jia, D. Wu, L. Xie, W. Wang, T. Yu, S. Li, Y. Wang, Y. Xu, B. Jiang, Z. Chen, Y. Weng and J. He, Pseudo-nanostructure and trapped-hole release induce high thermoelectric performance in PbTe, \emph{Science} \textbf{384}, 81--86 (2024). \href{https://doi.org/10.1126/science.adj8175}{doi:10.1126/science.adj8175}
+\bibitem{Ryu2025} B. Ryu, J.~H. Son, S. Park, J. Chung, H.-J. Lim, S. Park, Y. Do and S. Park, A high-quality thermoelectric material database with self-consistent $ZT$ filtering, preprint (2025). \href{https://arxiv.org/abs/2505.19150}{arXiv:2505.19150}
+\bibitem{Deng2018} R. Deng, X. Su, Z. Zheng, W. Liu, Y. Yan, Q. Zhang, V.~P. Dravid, C. Uher, M.~G. Kanatzidis and X. Tang, Thermal conductivity in Bi$_{0.5}$Sb$_{1.5}$Te$_{3+x}$ and the role of dense dislocation arrays at grain boundaries, \emph{Sci. Adv.} \textbf{4}, eaar5606 (2018). \href{https://doi.org/10.1126/sciadv.aar5606}{doi:10.1126/sciadv.aar5606}
+\bibitem{Ryu2023} B. Ryu, J. Chung, M. Kumagai, T. Mato, Y. Ando, S. Gunji, A. Tanaka, D. Yana, M. Fujimoto, Y. Imai, Y. Katsura and S. Park, Best thermoelectric efficiency of ever-explored materials, \emph{iScience} \textbf{26}, 106494 (2023). \href{https://doi.org/10.1016/j.isci.2023.106494}{doi:10.1016/j.isci.2023.106494}
+\bibitem{Keller1964} J.~B. Keller, A theorem on the conductivity of a composite medium, \emph{J. Math. Phys.} \textbf{5}, 548--549 (1964). \href{https://doi.org/10.1063/1.1704146}{doi:10.1063/1.1704146}
+\bibitem{DiazSigmund1995} A. D\'iaz and O. Sigmund, Checkerboard patterns in layout optimization, \emph{Struct. Optim.} \textbf{10}, 40--45 (1995). \href{https://doi.org/10.1007/BF01743693}{doi:10.1007/BF01743693}
+
+\bibitem{Lee2014} S.~W. Lee, Y. Yang, H.-W. Lee, H. Ghasemi, D. Kraemer, G. Chen and Y. Cui, An electrochemical system for efficiently harvesting low-grade heat energy, \emph{Nat. Commun.} \textbf{5}, 3942 (2014). \href{https://doi.org/10.1038/ncomms4942}{doi:10.1038/ncomms4942}
+\end{thebibliography}
+\end{document}
