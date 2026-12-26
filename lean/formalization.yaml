@@ -3,7 +3,7 @@ project:
   name: >-
     An exact second law for thermoelectric devices made of given materials
   description: >-
-    All numbered results of the paper, for thermoelectric devices made of a given list of materials. For an entry
+    The numbered results of the paper for the stated device classes, for thermoelectric devices made of a given list of materials. For an entry
     of the list at the temperature T, with the current density J, the electromotive field E = rho J - S g and the
     heat flux q = Pi J + kappa g, where g is minus the gradient of the temperature, a number r >= 0 is admissible
     if there is one number lambda with J.E + r q.g/T + lambda J.g >= 0 for all J, g and all entries. a(T) is the
@@ -71,7 +71,8 @@ project:
     remains true with switches, heat supplied inside, heat exchange at a distance from hotter to colder places,
     and friction, and for bodies that move without a change of volume, each with a bounded velocity that is
     Lipschitz in space, slide on each other, touch and separate, if at almost every place and time of an interface
-    or contact one of the three cases of Lemma 9 holds.
+    or contact one of the three cases of Lemma 9 holds. For Proposition 2(d), each moving body is assumed to satisfy
+    the weak energy balance in particle coordinates (Appendix A.3 step (1) is not proved in Lean).
   authors: [Dave Goel]
   license: Apache-2.0
   responsible_maintainers: [Dave Goel]
@@ -119,7 +120,7 @@ summary:
   title: >-
     An exact second law for thermoelectric devices made of given materials
   abstract: >-
-    Machine-checked proofs of all numbered results of the source paper: Theorems 1 to 3, Lemmas 1 to 9,
+    Machine-checked proofs of the numbered results of the source paper for the stated device classes: Theorems 1 to 3, Lemmas 1 to 9,
     Corollaries 1 to 5 and Propositions 1 and 2. The devices have local transport, store energy only as heat and
     do only electric work. In the smooth devices of Theorem 1 and in the blocks of the cascades the current has no
     divergence, and no net current flows from hot to cold. For weak, composite and moving devices a weaker
@@ -131,23 +132,31 @@ summary:
     work from a cooling stream, and lower bounds for the work that coolers and heat pumps need, for devices in
     three dimensions, steady or periodic. Conversely, cascades of finitely many stages take every set of heats
     from finitely many reservoirs that satisfies these inequalities strictly, under the conditions of Theorem 2,
-    and then the bounds are exact. Theorem 1 is conditional on the formula of Gauss and Green for each piece of
-    the device. For bounded Lipschitz domains this is the classical theorem. It is not proved here for concrete
-    domains.
+    and then the bounds are exact. Theorem 1 restricts smooth devices to finitely many bounded pieces with C^1
+    field extensions across each piece's closure (`SmoothPieces`) and is conditional on the formula of Gauss and
+    Green for each piece (the classical theorem for bounded Lipschitz domains, not proved here for concrete
+    domains); Proposition 2(d) assumes weak energy balance in particle coordinates (Appendix A.3 step (1) is not
+    proved in Lean).
 status:
+  completeness: partial
   scope: >-
-    The 28 compared theorems state all numbered results of the paper, the law for the devices of all these results
-    in one statement, the law for the cascades of the converse, and Theorem 2 with the conditions that the
-    abstract names for isotropic materials. No theorem has an open step of the paper as a hypothesis. Both forms
-    of Theorem 1 are conditional on the formula of Gauss and Green: each piece Omega of the device is given with a
-    unit field n on its boundary, and the definition of a smooth device asks for int_Omega div F = int_(boundary
-    of Omega) F.n for all vector fields F that are continuously differentiable near the closure of Omega. The law
+    The 28 compared theorems cover the numbered results of the paper for the stated device classes, the law for
+    those device classes in one statement, the law for the cascades of the converse, and Theorem 2 with the
+    conditions that the abstract names for isotropic materials. Formal coverage is partial relative to the paper's
+    full printed smooth-device breadth: both forms of Theorem 1 restrict to finitely many bounded pieces with C^1
+    field extensions across each piece's closure (`SmoothPieces`) and are conditional on the formula of Gauss and
+    Green (each piece Omega is given with a unit field n on its boundary satisfying int_Omega div F = int_(boundary
+    of Omega) F.n for all vector fields F that are continuously differentiable near the closure of Omega). The law
     for all devices and Corollaries 1 to 4 have this condition for smooth devices. For bounded Lipschitz domains,
     as in the paper, it is the classical theorem. It does not hold for every bounded open set whose boundary has a
     finite area. To establish it for concrete domains is outside the compared results. In the same way a weak
     state is given with its surface temperature, the trace of its temperature in the sense of approximation with
     functions that are continuously differentiable up to the boundary. That every state has a trace is the
-    classical trace theorem and is not proved here. No other result of others is assumed. The chain rule for
+    classical trace theorem and is not proved here. For Proposition 2(d) (and the moving branch of
+    `law_for_devices` and Corollaries 1 to 4), each moving body is assumed to satisfy the weak energy balance in
+    particle coordinates, with the material derivative of the test function and surface heat measured per initial
+    area; the passage in Appendix A.3 step (1) is not proved here. No other step of the paper and no other result
+    of others is assumed. The chain rule for
     functions with a continuous derivative is proved in 32 files from the library Tau Ceti that are part of this
     library. Not formalized are: the limits for measured materials (Section 7), among them the 23.3 and 13.1
     percent of the abstract; the numerical tests (Section 8); the devices outside the assumptions and transport
@@ -295,7 +304,7 @@ alignment:
     lean: MaterialSecondLaw.proposition_2
     module: RegistryChallenge
     status: proved
-  - source: "Proposition 2, Appendix A.3, all parts (a) to (e) together, with moving bodies and contacts of the three kinds of Lemma 9."
+  - source: "Proposition 2, Appendix A.3, all parts (a) to (e) together, with moving bodies and contacts of the three kinds of Lemma 9. Part (d) assumes weak energy balance in particle coordinates (Appendix A.3 step (1) is not proved in Lean)."
     lean: MaterialSecondLaw.proposition_2_motion
     module: RegistryChallenge
     status: proved

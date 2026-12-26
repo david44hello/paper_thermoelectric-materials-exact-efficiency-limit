@@ -1,7 +1,7 @@
 <!-- LIVE-LINKS-START -->
 **Checked by three separate proof checkers: Lean 4, nanoda and con-ron. Statements compared with Comparator. Registered on Palomar: [PALOMAR-2026-12-24-000317](https://palomar-registry.org/entry?id=PALOMAR-2026-12-24-000317&version=1).**
 
-The formalized main theorems are proved, given cited theorems from the literature (cited inputs and scope exceptions listed below; zero custom Lean axioms).
+The formalized results are proved for the stated device classes, conditional on the named classical inputs and one step of this paper's own proof in Proposition 2(d) (Appendix A.3 step (1); scope restrictions and inputs listed below; zero custom Lean axioms; partial relative to the paper's full printed smooth-device breadth).
 
 | Check | What it tells the reader | Result |
 |---|---|---|
@@ -22,7 +22,7 @@ Checked with lake comparator and nanoda.
 
 Theorem numbers as in version 1 of the paper.
 
-This folder proves all numbered results of the paper in Lean 4. They say how much heat devices made of a given list of thermoelectric materials can turn into work, and how little work they need to pump heat, whatever their shape, under the conditions named below.
+This folder proves the numbered results of the paper in Lean 4 for the stated device classes (partial relative to the paper's full printed smooth-device breadth, and taking one step of the paper as an input in Proposition 2(d)). They say how much heat devices made of a given list of thermoelectric materials can turn into work, and how little work they need to pump heat, under the conditions named below.
 
 **Proved:**
 
@@ -32,7 +32,7 @@ This folder proves all numbered results of the paper in Lean 4. They say how muc
 - **Corollary 5** (the limits are exact), for a list as in Lemma 5, with `b` bounded where heat is pumped.
 - **Propositions 1 and 2** (the rate `C/k²` for couples; switches, heat supplied inside, heat exchange at a distance, motion and friction) and **Lemmas 1 to 9**.
 
-**Assumed:** both forms of Theorem 1 assume the formula of Gauss and Green for each piece of the device, for all vector fields that are continuously differentiable near the closure of the piece. This is part of the definition of the outward normal (`IsOutwardNormal`), and `law_for_devices` and Corollaries 1 to 4 have the same condition for smooth devices. For bounded Lipschitz domains, as in the paper, it is the classical theorem. To establish it for concrete domains is outside the compared theorems. A weak state is given with its surface temperature, the trace of its temperature. That every state has a trace is the classical trace theorem, which is not proved here either. No step of the paper and no other result of others is a hypothesis, and the proofs use only Lean's three axioms `propext`, `Classical.choice` and `Quot.sound`. The chain rule for weak derivatives comes in part from another library. It is proved there and included here (see `NOTICE`).
+**Assumed:** both forms of Theorem 1 restrict to finitely many bounded pieces with C¹ field extensions across each piece's closure and assume the formula of Gauss and Green for each piece of the device, for all vector fields that are continuously differentiable near the closure of the piece. This is part of the definition of the outward normal (`IsOutwardNormal`), and `law_for_devices` and Corollaries 1 to 4 have the same condition for smooth devices. For bounded Lipschitz domains, as in the paper, it is the classical theorem. To establish it for concrete domains is outside the compared theorems. A weak state is given with its surface temperature, the trace of its temperature. That every state has a trace is the classical trace theorem, which is not proved here either. For Proposition 2(d) (and the moving branch of `law_for_devices` and Corollaries 1 to 4), each moving body is assumed to satisfy the weak energy balance in particle coordinates, with the material derivative of the test function and surface heat measured per initial area; the passage in Appendix A.3 step (1) is not proved here. No other step of the paper and no other result of others is a hypothesis, and the proofs use only Lean's three standard axioms. The chain rule for weak derivatives comes in part from another library. It is proved there and included here (see `NOTICE`).
 
 **Not in Lean:**
 
@@ -64,6 +64,6 @@ PASS Build, source scan and mapped declaration audit.
 
 The library has 89 files with about 25,000 lines. The first build takes about five minutes on 24 processors.
 
-Every statement uses only Lean's three standard axioms `propext`, `Classical.choice` and `Quot.sound`. To print them for the compared theorems, run `lake env lean PrintAxioms.lean`.
+Every statement uses only Lean's three standard axioms. To print them for the compared theorems, run `lake env lean PrintAxioms.lean`.
 
 Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see LICENSE. The files in `MaterialSecondLaw/External/` are by other authors under the same license, see `NOTICE` in the main folder.
